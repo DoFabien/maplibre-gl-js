@@ -6,6 +6,7 @@ import {TriangleIndexArray} from '../index_array_type.ts';
 import {loadGeometry} from '../load_geometry.ts';
 import {toEvaluationFeature} from '../evaluation_feature.ts';
 import {isOutsideTile} from '../extent_bounds.ts';
+import {addRowCircles} from './columnar/circle_rows.ts';
 import {register} from '../../util/web_worker_transfer.ts';
 import {EvaluationParameters} from '../../style/evaluation_parameters.ts';
 
@@ -145,21 +146,32 @@ export class CircleBucket<Layer extends CircleStyleLayer | HeatmapStyleLayer> im
     /**
      * @internal
      * Populates the bucket with the rows of a columnar layer that its filter selects, in the order of their sort
-     * key, as {@link CircleBucket.populate} populates it with vector tile features.
+     * key, as {@link CircleBucket.populate} populates it with vector tile features. Where every vertex of the
+     * layer scales to the tile extent as it is, see {@link ColumnarFeatureRows.scale}, the circles of a row are
+     * placed from the vertex columns, and the row is indexed without loading its geometry.
      */
     populateRows(rows: ColumnarFeatureRows, options: PopulateParameters, canonical: CanonicalTileID): void {
         const styleLayer = this.layers[0];
         const circleStyle = styleLayer.type === 'circle' ? styleLayer as CircleStyleLayer : undefined;
         const subdivide = styleLayer.type === 'heatmap' || circleStyle?.paint.get('circle-pitch-alignment') === 'map';
         const granularity = subdivide ? options.subdivisionGranularity.circle : 1;
+        const extrudes = circleExtrudes(granularity);
         const selection = rows.select(styleLayer, this.zoom, canonical);
         const sortKeys = rows.sort(selection, circleStyle?.layout.get('circle-sort-key'), canonical);
+        const scale = rows.scale;
 
         for (let i = 0; i < selection.length; i++) {
             const index = selection.get(i);
-            const bucketFeature = rows.bucketFeature(index, sortKeys?.[i]);
-            this.addFeature(bucketFeature, bucketFeature.geometry, index, canonical, granularity);
-            options.featureIndex.insert(rows.row(index), bucketFeature.geometry, index, rows.sourceLayerIndex, this.index);
+            if (scale === undefined) {
+                const bucketFeature = rows.bucketFeature(index, sortKeys?.[i]);
+                this.addFeature(bucketFeature, bucketFeature.geometry, index, canonical, granularity);
+                options.featureIndex.insert(rows.row(index), bucketFeature.geometry, index, rows.sourceLayerIndex, this.index);
+                continue;
+            }
+
+            addRowCircles(this, rows.layer.geometry, index, scale, extrudes, sortKeys?.[i]);
+            this.programConfigurations.populatePaintArrays(this.layoutVertexArray.length, rows.paintFeature(index), index, {imagePositions: {}, canonical});
+            options.featureIndex.insertRow(rows.layer.geometry, index, scale, rows.sourceLayerIndex, this.index);
         }
     }
 
@@ -198,65 +210,59 @@ export class CircleBucket<Layer extends CircleStyleLayer | HeatmapStyleLayer> im
     }
 
     addFeature(feature: BucketFeature, geometry: Point[][], index: number, canonical: CanonicalTileID, granularity: CircleGranularity = 1): void {
-        // Since we store the circle's center in each vertex, we only have 3 bits for actual vertex position in each axis.
-        // Thus the valid range of positions is 0..7.
-        // This gives us 4 possible granularity settings that are symmetrical.
-
-        // This array stores vertex positions that should by used by the tessellated quad.
-        let extrudes: number[];
-
-        switch (granularity) {
-            case 1:
-                extrudes = [0, 7];
-                break;
-            case 3:
-                extrudes = [0, 2, 5, 7];
-                break;
-            case 5:
-                extrudes = [0, 1, 3, 4, 6, 7];
-                break;
-            case 7:
-                extrudes = [0, 1, 2, 3, 4, 5, 6, 7];
-                break;
-            default:
-                throw new Error(`Invalid circle bucket granularity: ${granularity}; valid values are 1, 3, 5, 7.`);
-        }
-
-        const verticesPerAxis = extrudes.length;
-
+        const extrudes = circleExtrudes(granularity);
         for (const ring of geometry) {
             for (const point of ring) {
-                const vx = point.x;
-                const vy = point.y;
-
-                if (isOutsideTile(point)) {
-                    continue;
-                }
-
-                const segment = this.segments.prepareSegment(verticesPerAxis * verticesPerAxis, this.layoutVertexArray, this.indexArray, feature.sortKey);
-                const index = segment.vertexLength;
-
-                for (let y = 0; y < verticesPerAxis; y++) {
-                    for (let x = 0; x < verticesPerAxis; x++) {
-                        addCircleVertex(this.layoutVertexArray, vx, vy, extrudes[x], extrudes[y]);
-                    }
-                }
-
-                for (let y = 0; y < verticesPerAxis - 1; y++) {
-                    for (let x = 0; x < verticesPerAxis - 1; x++) {
-                        const lowerIndex = index + y * verticesPerAxis + x;
-                        const upperIndex = index + (y + 1) * verticesPerAxis + x;
-                        this.indexArray.emplaceBack(lowerIndex, upperIndex + 1, lowerIndex + 1);
-                        this.indexArray.emplaceBack(lowerIndex, upperIndex, upperIndex + 1);
-                    }
-                }
-
-                segment.vertexLength += verticesPerAxis * verticesPerAxis;
-                segment.primitiveLength += (verticesPerAxis - 1) * (verticesPerAxis - 1) * 2;
+                if (isOutsideTile(point)) continue;
+                this.addCircle(point.x, point.y, extrudes, feature.sortKey);
             }
         }
 
         this.programConfigurations.populatePaintArrays(this.layoutVertexArray.length, feature, index, {imagePositions: {}, canonical});
+    }
+
+    /**
+     * Adds the quad of one circle centered on a position, cut into the squares that `extrudes` give its sides,
+     * see {@link circleExtrudes}, in the segment of its sort key.
+     */
+    addCircle(vx: number, vy: number, extrudes: readonly number[], sortKey?: number): void {
+        const verticesPerAxis = extrudes.length;
+        const segment = this.segments.prepareSegment(verticesPerAxis * verticesPerAxis, this.layoutVertexArray, this.indexArray, sortKey);
+        const index = segment.vertexLength;
+
+        for (let y = 0; y < verticesPerAxis; y++) {
+            for (let x = 0; x < verticesPerAxis; x++) {
+                addCircleVertex(this.layoutVertexArray, vx, vy, extrudes[x], extrudes[y]);
+            }
+        }
+
+        for (let y = 0; y < verticesPerAxis - 1; y++) {
+            for (let x = 0; x < verticesPerAxis - 1; x++) {
+                const lowerIndex = index + y * verticesPerAxis + x;
+                const upperIndex = index + (y + 1) * verticesPerAxis + x;
+                this.indexArray.emplaceBack(lowerIndex, upperIndex + 1, lowerIndex + 1);
+                this.indexArray.emplaceBack(lowerIndex, upperIndex, upperIndex + 1);
+            }
+        }
+
+        segment.vertexLength += verticesPerAxis * verticesPerAxis;
+        segment.primitiveLength += (verticesPerAxis - 1) * (verticesPerAxis - 1) * 2;
+    }
+}
+
+/**
+ * The positions along each side of the quad of a circle at which it is cut into squares. Since we store the
+ * circle's center in each vertex, we only have 3 bits for actual vertex position in each axis: the valid range
+ * of positions is 0..7, which gives 4 possible granularity settings that are symmetrical.
+ */
+export function circleExtrudes(granularity: CircleGranularity): readonly number[] {
+    switch (granularity) {
+        case 1: return [0, 7];
+        case 3: return [0, 2, 5, 7];
+        case 5: return [0, 1, 3, 4, 6, 7];
+        case 7: return [0, 1, 2, 3, 4, 5, 6, 7];
+        default:
+            throw new Error(`Invalid circle bucket granularity: ${granularity}; valid values are 1, 3, 5, 7.`);
     }
 }
 

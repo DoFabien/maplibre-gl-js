@@ -35,7 +35,7 @@ function getExactScale(layer: ColumnarLayer): number | undefined {
  * expressions read it, and `loadGeometry` is in the extent of the layer, as a vector tile feature loads it.
  *
  * The id is the one the tile gives the row, which filters and layout properties read, as they read that of a
- * vector tile feature; see {@link ColumnarFeatureRows.id} for the one paint properties read.
+ * vector tile feature; see {@link ColumnarFeatureRows.paintFeature} for the one paint properties read.
  */
 class FeatureRow implements VectorTileFeatureLike, Pick<BucketFeature, 'geometry'> {
     constructor(
@@ -142,6 +142,16 @@ export class ColumnarFeatureRows {
     /** The id the feature index gives a read row, which a bucket gives the feature it adds for the row. */
     id(index: number): BucketFeature['id'] {
         return this.ids[index];
+    }
+
+    /**
+     * A read row as paint properties evaluate it, with the id a bucket feature has, see {@link id}: the row itself
+     * unless `promoteId` gives it another id.
+     */
+    paintFeature(index: number): FeatureRow {
+        const row = this.rows[index];
+        const id = this.ids[index];
+        return id === row.id ? row : new FeatureRow(id, row.type, row.properties, this, index);
     }
 
     /** The bucket feature of a read row, as a vector tile bucket builds one for each feature it draws, with its sort key. */

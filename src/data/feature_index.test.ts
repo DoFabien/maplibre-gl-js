@@ -8,6 +8,9 @@ import {CircleStyleLayer} from '../style/style_layer/circle_style_layer.ts';
 import Point from '@mapbox/point-geometry';
 import {CRSWorldCoordinateHelper, identityCrs} from '../geo/projection/crs.ts';
 import {createIdentityCrsCamera, createTestCamera} from '../util/test/util.ts';
+import {encodeMltBuffer} from '../util/test/mlt_synthetic.ts';
+import {getColumnarLayer, MLTVectorTile} from '../source/vector_tile_mlt.ts';
+import {loadRowGeometry} from './columnar/row_geometry.ts';
 
 import type {LayerSpecification} from '@maplibre/maplibre-gl-style-spec';
 import type {EvaluationParameters} from '../style/evaluation_parameters.ts';
@@ -99,6 +102,60 @@ describe('FeatureIndex', () => {
             expect(result.layer[0].feature.properties.admin_level).toBeDefined();
             expect(result.layer[0].feature.geometry.type).toBe('LineString');
         });
+
+        test('returns the rows of an MLT tile that insertRow indexed and the filter keeps, as the features of the tile', () => {
+            const rawTileData = encodeMltBuffer([{name: 'pois', extent: 4096, features: [
+                {id: 7, geometry: {type: 'Point', coordinates: [100, 200]}, properties: {name: 'bakery', rank: 1}},
+                {id: 8, geometry: {type: 'Point', coordinates: [300, 400]}, properties: {name: 'museum', rank: 2}},
+            ]}]);
+            const columns = getColumnarLayer(new MLTVectorTile(rawTileData).layers.pois);
+            const layer = new CircleStyleLayer({source: 'source', paint: {}} as LayerSpecification, {});
+            layer.recalculate({} as EvaluationParameters, []);
+            const featureIndex = new FeatureIndex(tileID);
+            featureIndex.rawTileData = rawTileData;
+            featureIndex.encoding = 'mlt';
+            featureIndex.bucketLayerIDs = [['layer']];
+            featureIndex.insertRow(columns.geometry, 0, 2, 0, 0);
+            featureIndex.insertRow(columns.geometry, 1, 2, 0, 0);
+
+            const result = featureIndex.query({
+                queryPadding: 0,
+                tileSize: 512,
+                scale: 1,
+                queryGeometry: [new Point(0, 0), new Point(0, 2000), new Point(2000, 2000), new Point(2000, 0), new Point(0, 0)],
+                cameraQueryGeometry: [new Point(0, 0), new Point(10, 10)],
+                params: {filter: ['==', ['get', 'rank'], 2]},
+                projectedCamera,
+                worldCoordinateHelper: context.worldCoordinateHelper,
+                getElevation: undefined
+            }, {
+                layer,
+            }, [], undefined);
+
+            expect(result.layer.map(item => [item.featureIndex, item.feature.id, item.feature.properties])).toEqual([[1, 8, {name: 'museum', rank: 2}]]);
+            expect(result.layer[0].feature.geometry.type).toBe('Point');
+        });
+    });
+
+    test('insertRow indexes each part of a row in the cells insert indexes the rings of its geometry', () => {
+        const tileID = new OverscaledTileID(0, 0, 0, 0, 0);
+        const vectorTileLayer = new MLTVectorTile(encodeMltBuffer([{name: 'layer', extent: 4096, features: [
+            {geometry: {type: 'MultiPolygon', coordinates: [[[[100, 100], [900, 100], [900, 700]]], [[[3000, 3000], [3500, 3000], [3500, 3900]]]]}},
+            {geometry: {type: 'MultiPoint', coordinates: [[10, 20], [4090, 4000], [-50, 10]]}},
+        ]}])).layers.layer;
+        const columns = getColumnarLayer(vectorTileLayer);
+        const fromRows = new FeatureIndex(tileID);
+        const fromRings = new FeatureIndex(tileID);
+
+        for (const row of [0, 1]) {
+            fromRows.insertRow(columns.geometry, row, 2, 0, 0);
+            fromRings.insert(vectorTileLayer.feature(row), loadRowGeometry(columns, row, 2), row, 0, 0);
+        }
+
+        for (const [x1, y1, x2, y2] of [[0, 0, 8192, 8192], [150, 150, 300, 300], [6100, 6100, 6200, 6200], [8000, 7900, 8191, 8191], [-200, 0, -1, 100]]) {
+            expect(fromRows.grid.query(x1, y1, x2, y2)).toEqual(fromRings.grid.query(x1, y1, x2, y2));
+        }
+        expect(fromRows.featureIndexArray).toHaveLength(2);
     });
 });
 

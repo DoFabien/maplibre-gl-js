@@ -16,6 +16,7 @@ import {FeatureIndexArray} from './array_types.g.ts';
 import {MLTVectorTile} from '../source/vector_tile_mlt.ts';
 import {Bounds} from '../geo/bounds.ts';
 import {VectorTile} from '@mapbox/vector-tile';
+import {vertexBounds} from './columnar/row_geometry.ts';
 
 import type Point from '@mapbox/point-geometry';
 import type {OverscaledTileID} from '../tile/tile_id.ts';
@@ -27,8 +28,12 @@ import type {Feature, FeatureFilter, FeatureState, FilterSpecification, PromoteI
 import type {TileEncoding} from '../source/worker_source.ts';
 import type {ProjectedCamera} from '../camera/projected_camera.ts';
 import type {GetElevation, WorldCoordinateHelper} from '../geo/world_types.ts';
+import type {ColumnarGeometry} from './columnar/columnar_layer.ts';
 
 export {GEOJSON_TILE_LAYER_NAME};
+
+/** The bounds of the part that {@link FeatureIndex.insertRow} is reading. */
+const PART_BOUNDS = new Float64Array(4);
 
 type QueryParameters = {
     scale: number;
@@ -115,6 +120,30 @@ export class FeatureIndex {
                 bbox[2] >= 0 &&
                 bbox[3] >= 0) {
                 grid.insert(key, bbox[0], bbox[1], bbox[2], bbox[3]);
+            }
+        }
+    }
+
+    /**
+     * @internal
+     * Indexes a row of a columnar layer as `insert` indexes a vector tile feature: by the bounds
+     * of each of its parts, read from the vertices of the layer and scaled to the tile extent, without loading its
+     * geometry. A part closed as a ring has the bounds of its vertices.
+     */
+    insertRow(geometry: ColumnarGeometry, row: number, scale: number, sourceLayerIndex: number, bucketIndex: number, is3D?: boolean): void {
+        const key = this.featureIndexArray.length;
+        this.featureIndexArray.emplaceBack(row, sourceLayerIndex, bucketIndex);
+
+        const grid = is3D ? this.grid3D : this.grid;
+        const {vertices, featureParts, partVertices} = geometry;
+        for (let part = featureParts[row]; part < featureParts[row + 1]; part++) {
+            const bounds = vertexBounds(vertices, partVertices[part], partVertices[part + 1], PART_BOUNDS);
+            const minX = bounds[0] * scale;
+            const minY = bounds[1] * scale;
+            const maxX = bounds[2] * scale;
+            const maxY = bounds[3] * scale;
+            if (minX < EXTENT && minY < EXTENT && maxX >= 0 && maxY >= 0) {
+                grid.insert(key, minX, minY, maxX, maxY);
             }
         }
     }

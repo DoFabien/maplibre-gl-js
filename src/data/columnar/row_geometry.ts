@@ -25,3 +25,28 @@ export function loadRowGeometry(layer: ColumnarLayer, featureIndex: number, scal
     }
     return geometry;
 }
+
+/**
+ * Writes to `bounds` the bounds of the vertices `start` to `end` of a layer, as the least x, the least y, the
+ * greatest x and the greatest y, and returns it. Reading bounds into an array the caller keeps makes no object
+ * for each row.
+ */
+export function vertexBounds(vertices: Int32Array, start: number, end: number, bounds: Float64Array): Float64Array {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (let vertex = start; vertex < end; vertex++) {
+        const x = vertices[vertex * 2];
+        const y = vertices[vertex * 2 + 1];
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+    }
+    bounds[0] = minX;
+    bounds[1] = minY;
+    bounds[2] = maxX;
+    bounds[3] = maxY;
+    return bounds;
+}
