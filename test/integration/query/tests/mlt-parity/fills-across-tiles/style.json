@@ -1,0 +1,60 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 512,
+      "height": 512,
+      "queryGeometry": [
+        [
+          200,
+          200
+        ],
+        [
+          312,
+          312
+        ]
+      ]
+    }
+  },
+  "center": [
+    13.418056,
+    52.499167
+  ],
+  "zoom": 14,
+  "sources": {
+    "tiles": {
+      "type": "vector",
+      "maxzoom": 14,
+      "tiles": [
+        "local://tiles/{z}-{x}-{y}.mvt"
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f4f1ea"
+      }
+    },
+    {
+      "id": "landuse",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "landuse",
+      "paint": {
+        "fill-color": "#a8d08d"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#5b9bd5"
+      }
+    }
+  ]
+}

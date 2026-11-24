@@ -1,0 +1,77 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sprite": "local://sprites/sprite",
+    "glyphs": "local://glyphs/{fontstack}/{range}.pbf",
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "poi",
+            "type": "symbol",
+            "source": "tiles",
+            "source-layer": "poi",
+            "filter": [
+                "<=",
+                [
+                    "get",
+                    "rank"
+                ],
+                12
+            ],
+            "layout": {
+                "icon-image": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "bus",
+                    "fav-bus-18",
+                    "college",
+                    "fav-college-18",
+                    "fav-circle-18"
+                ],
+                "icon-allow-overlap": true,
+                "icon-size": [
+                    "interpolate",
+                    [
+                        "linear"
+                    ],
+                    [
+                        "get",
+                        "rank"
+                    ],
+                    1,
+                    1.4,
+                    12,
+                    0.7
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,73 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "glyphs": "local://glyphs/{fontstack}/{range}.pbf",
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "roads",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "==",
+                [
+                    "geometry-type"
+                ],
+                "LineString"
+            ],
+            "paint": {
+                "line-color": "#555",
+                "line-width": 1.5
+            }
+        },
+        {
+            "id": "names",
+            "type": "symbol",
+            "source": "tiles",
+            "source-layer": "transportation_name",
+            "layout": {
+                "text-field": [
+                    "get",
+                    "name"
+                ],
+                "text-font": [
+                    "Open Sans Semibold",
+                    "Arial Unicode MS Bold"
+                ],
+                "text-size": 11,
+                "symbol-placement": "line"
+            },
+            "paint": {
+                "text-color": "#000",
+                "text-halo-color": "#fff",
+                "text-halo-width": 1.5
+            }
+        }
+    ]
+}

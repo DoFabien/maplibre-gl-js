@@ -1,0 +1,60 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        22.5,
+        55.77
+    ],
+    "zoom": 3,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#cfe2f3"
+            }
+        },
+        {
+            "id": "rivers",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "waterway",
+            "paint": {
+                "line-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "river",
+                    "#1f4e79",
+                    "#c0392b"
+                ],
+                "line-width": 3
+            }
+        }
+    ]
+}

@@ -1,0 +1,90 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "above",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                ">=",
+                [
+                    "get",
+                    "layer"
+                ],
+                1
+            ],
+            "paint": {
+                "line-color": "#c0392b",
+                "line-width": 3
+            }
+        },
+        {
+            "id": "below",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "<",
+                [
+                    "get",
+                    "layer"
+                ],
+                0
+            ],
+            "paint": {
+                "line-color": "#2980b9",
+                "line-width": 3
+            }
+        },
+        {
+            "id": "oneway",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "==",
+                [
+                    "get",
+                    "oneway"
+                ],
+                1
+            ],
+            "paint": {
+                "line-color": "#000",
+                "line-width": 1,
+                "line-dasharray": [
+                    2,
+                    2
+                ]
+            }
+        }
+    ]
+}

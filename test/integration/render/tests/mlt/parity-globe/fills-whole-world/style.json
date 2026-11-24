@@ -1,0 +1,79 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 512,
+            "height": 512
+        }
+    },
+    "center": [
+        0,
+        0
+    ],
+    "zoom": 0.8,
+    "projection": {
+        "type": "globe"
+    },
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 0,
+            "tiles": [
+                "local://tiles/{z}-{x}-{y}.mvt"
+            ],
+            "minzoom": 0
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "landcover",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landcover",
+            "paint": {
+                "fill-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "snow",
+                    "#ffffff",
+                    "crop",
+                    "#e6d690",
+                    "grass",
+                    "#a8d08d",
+                    "scrub",
+                    "#c2c98f",
+                    "#5fa35f"
+                ]
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#5b9bd5"
+            }
+        },
+        {
+            "id": "hillshade",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "hillshade",
+            "paint": {
+                "fill-color": "#333",
+                "fill-opacity": 0.15
+            }
+        }
+    ]
+}

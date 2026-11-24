@@ -1,0 +1,84 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256,
+            "operations": [
+                [
+                    "wait"
+                ],
+                [
+                    "setLayoutProperty",
+                    "landuse",
+                    "fill-sort-key",
+                    [
+                        "match",
+                        [
+                            "get",
+                            "class"
+                        ],
+                        "school",
+                        3,
+                        "pitch",
+                        2,
+                        "residential",
+                        0,
+                        1
+                    ]
+                ],
+                [
+                    "wait"
+                ]
+            ]
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "landuse",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landuse",
+            "paint": {
+                "fill-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "school",
+                    "#e8b4b8",
+                    "residential",
+                    "#ddd6c8",
+                    "pitch",
+                    "#8fce8f",
+                    "university",
+                    "#c9b4e8",
+                    "#e6e0a8"
+                ],
+                "fill-opacity": 0.8
+            }
+        }
+    ]
+}

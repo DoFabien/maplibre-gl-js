@@ -1,0 +1,103 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256,
+            "operations": [
+                [
+                    "wait"
+                ],
+                [
+                    "setLayoutProperty",
+                    "place",
+                    "text-field",
+                    [
+                        "coalesce",
+                        [
+                            "get",
+                            "name:de"
+                        ],
+                        [
+                            "get",
+                            "name:en"
+                        ],
+                        "?"
+                    ]
+                ],
+                [
+                    "wait"
+                ]
+            ]
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "glyphs": "local://glyphs/{fontstack}/{range}.pbf",
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#5b9bd5"
+            }
+        },
+        {
+            "id": "place",
+            "type": "symbol",
+            "source": "tiles",
+            "source-layer": "place",
+            "filter": [
+                "in",
+                [
+                    "get",
+                    "class"
+                ],
+                [
+                    "literal",
+                    [
+                        "city",
+                        "suburb",
+                        "island"
+                    ]
+                ]
+            ],
+            "layout": {
+                "text-field": [
+                    "get",
+                    "name"
+                ],
+                "text-font": [
+                    "Open Sans Semibold",
+                    "Arial Unicode MS Bold"
+                ],
+                "text-size": 13,
+                "text-allow-overlap": true
+            },
+            "paint": {
+                "text-color": "#222"
+            }
+        }
+    ]
+}

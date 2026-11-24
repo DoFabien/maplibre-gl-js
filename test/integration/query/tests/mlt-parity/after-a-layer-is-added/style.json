@@ -1,0 +1,95 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 256,
+      "height": 256,
+      "queryGeometry": [
+        [
+          96,
+          96
+        ],
+        [
+          160,
+          160
+        ]
+      ],
+      "operations": [
+        [
+          "wait"
+        ],
+        [
+          "addLayer",
+          {
+            "id": "landcover",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landcover",
+            "paint": {
+              "fill-color": "#5fa35f"
+            }
+          }
+        ],
+        [
+          "wait"
+        ],
+        [
+          "addLayer",
+          {
+            "id": "poi",
+            "type": "circle",
+            "source": "tiles",
+            "source-layer": "poi",
+            "filter": [
+              "<=",
+              [
+                "get",
+                "rank"
+              ],
+              8
+            ],
+            "paint": {
+              "circle-radius": 5,
+              "circle-color": "#c0392b"
+            }
+          }
+        ],
+        [
+          "wait"
+        ]
+      ]
+    }
+  },
+  "center": [
+    2.362,
+    48.872
+  ],
+  "zoom": 14,
+  "sources": {
+    "tiles": {
+      "type": "vector",
+      "maxzoom": 14,
+      "tiles": [
+        "local://tiles/omt/{z}/{x}/{y}.mvt"
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f4f1ea"
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#5b9bd5"
+      }
+    }
+  ]
+}

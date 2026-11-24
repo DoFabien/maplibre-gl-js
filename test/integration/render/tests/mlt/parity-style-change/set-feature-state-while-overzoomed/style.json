@@ -1,0 +1,87 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 512,
+            "height": 512,
+            "operations": [
+                [
+                    "wait"
+                ],
+                [
+                    "setFeatureState",
+                    {
+                        "source": "tiles",
+                        "sourceLayer": "landuse",
+                        "id": 1000071290964
+                    },
+                    {
+                        "picked": true
+                    }
+                ],
+                [
+                    "wait"
+                ],
+                [
+                    "setFeatureState",
+                    {
+                        "source": "tiles",
+                        "sourceLayer": "landuse",
+                        "id": 1000050730926
+                    },
+                    {
+                        "picked": true
+                    }
+                ],
+                [
+                    "wait"
+                ]
+            ]
+        }
+    },
+    "center": [13.4262, 52.5039],
+    "zoom": 15.5,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/{z}-{x}-{y}.mvt"
+            ],
+            "promoteId": {
+                "landuse": "osm_id"
+            }
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "landuse",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landuse",
+            "paint": {
+                "fill-color": [
+                    "case",
+                    [
+                        "boolean",
+                        [
+                            "feature-state",
+                            "picked"
+                        ],
+                        false
+                    ],
+                    "#c0392b",
+                    "#a8d08d"
+                ],
+                "fill-outline-color": "#333"
+            }
+        }
+    ]
+}

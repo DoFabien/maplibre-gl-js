@@ -1,0 +1,64 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 256,
+      "height": 256,
+      "queryGeometry": [
+        [
+          0,
+          0
+        ],
+        [
+          256,
+          256
+        ]
+      ]
+    }
+  },
+  "center": [
+    2.362,
+    48.872
+  ],
+  "zoom": 14,
+  "glyphs": "local://glyphs/{fontstack}/{range}.pbf",
+  "sources": {
+    "tiles": {
+      "type": "vector",
+      "maxzoom": 14,
+      "tiles": [
+        "local://tiles/omt/{z}/{x}/{y}.mvt"
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f4f1ea"
+      }
+    },
+    {
+      "id": "place",
+      "type": "symbol",
+      "source": "tiles",
+      "source-layer": "place",
+      "layout": {
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Open Sans Semibold",
+          "Arial Unicode MS Bold"
+        ],
+        "text-size": 13,
+        "text-allow-overlap": true
+      },
+      "paint": {
+        "text-color": "#222"
+      }
+    }
+  ]
+}

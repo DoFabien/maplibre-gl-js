@@ -1,0 +1,62 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.3605,
+        48.8725
+    ],
+    "zoom": 14.9,
+    "glyphs": "local://glyphs/{fontstack}/{range}.pbf",
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "building",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "building",
+            "paint": {
+                "fill-color": "#b9a58c"
+            }
+        },
+        {
+            "id": "housenumber",
+            "type": "symbol",
+            "source": "tiles",
+            "source-layer": "housenumber",
+            "layout": {
+                "text-field": [
+                    "get",
+                    "housenumber"
+                ],
+                "text-font": [
+                    "Open Sans Semibold",
+                    "Arial Unicode MS Bold"
+                ],
+                "text-size": 9
+            },
+            "paint": {
+                "text-color": "#40301c"
+            }
+        }
+    ]
+}

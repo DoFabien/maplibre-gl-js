@@ -1,0 +1,84 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 256,
+      "height": 256,
+      "queryGeometry": [
+        [
+          112,
+          112
+        ],
+        [
+          144,
+          144
+        ]
+      ]
+    }
+  },
+  "center": [
+    2.362,
+    48.872
+  ],
+  "zoom": 16,
+  "sources": {
+    "tiles": {
+      "type": "vector",
+      "maxzoom": 14,
+      "tiles": [
+        "local://tiles/omt/{z}/{x}/{y}.mvt"
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f4f1ea"
+      }
+    },
+    {
+      "id": "landuse",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "landuse",
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "school",
+          "#e8b4b8",
+          "residential",
+          "#ddd6c8",
+          "pitch",
+          "#8fce8f",
+          "university",
+          "#c9b4e8",
+          "#e6e0a8"
+        ]
+      }
+    },
+    {
+      "id": "water",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "water",
+      "paint": {
+        "fill-color": "#5b9bd5"
+      }
+    },
+    {
+      "id": "building",
+      "type": "fill",
+      "source": "tiles",
+      "source-layer": "building",
+      "paint": {
+        "fill-color": "#b9a58c"
+      }
+    }
+  ]
+}

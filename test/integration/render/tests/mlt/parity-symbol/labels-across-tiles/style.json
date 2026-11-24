@@ -1,0 +1,99 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 512,
+            "height": 512
+        }
+    },
+    "center": [
+        13.418056,
+        52.499167
+    ],
+    "zoom": 14,
+    "glyphs": "local://glyphs/{fontstack}/{range}.pbf",
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/{z}-{x}-{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "roads",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "road",
+            "paint": {
+                "line-color": "#bbb",
+                "line-width": 1
+            }
+        },
+        {
+            "id": "poi",
+            "type": "symbol",
+            "source": "tiles",
+            "source-layer": "poi_label",
+            "filter": [
+                "<=",
+                [
+                    "get",
+                    "localrank"
+                ],
+                2
+            ],
+            "layout": {
+                "text-field": [
+                    "get",
+                    "name"
+                ],
+                "text-font": [
+                    "Open Sans Semibold",
+                    "Arial Unicode MS Bold"
+                ],
+                "text-size": 10
+            },
+            "paint": {
+                "text-color": "#222"
+            }
+        },
+        {
+            "id": "road-names",
+            "type": "symbol",
+            "source": "tiles",
+            "source-layer": "road_label",
+            "filter": [
+                "==",
+                [
+                    "geometry-type"
+                ],
+                "LineString"
+            ],
+            "layout": {
+                "text-field": [
+                    "get",
+                    "name"
+                ],
+                "text-font": [
+                    "Open Sans Semibold",
+                    "Arial Unicode MS Bold"
+                ],
+                "text-size": 10,
+                "symbol-placement": "line"
+            },
+            "paint": {
+                "text-color": "#c0392b"
+            }
+        }
+    ]
+}

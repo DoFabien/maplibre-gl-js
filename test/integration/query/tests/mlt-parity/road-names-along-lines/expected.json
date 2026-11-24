@@ -1,0 +1,30 @@
+[
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3598450422286987,
+          48.86861760005405
+        ],
+        [
+          2.3607248067855835,
+          48.86986319773055
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "minor",
+      "name": "Rue de Lancry",
+      "name:latin": "Rue de Lancry",
+      "name_de": "Rue de Lancry",
+      "name_en": "Rue de Lancry",
+      "name_int": "Rue de Lancry"
+    },
+    "id": 172,
+    "source": "tiles",
+    "sourceLayer": "transportation_name",
+    "state": {}
+  }
+]

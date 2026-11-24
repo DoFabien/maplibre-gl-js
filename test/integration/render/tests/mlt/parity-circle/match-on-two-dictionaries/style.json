@@ -1,0 +1,74 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "poi",
+            "type": "circle",
+            "source": "tiles",
+            "source-layer": "poi",
+            "filter": [
+                "<=",
+                [
+                    "get",
+                    "rank"
+                ],
+                20
+            ],
+            "paint": {
+                "circle-radius": 4,
+                "circle-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "railway",
+                    "#c0392b",
+                    "bus",
+                    "#2980b9",
+                    "school",
+                    "#27ae60",
+                    "#bdc3c7"
+                ],
+                "circle-stroke-width": [
+                    "match",
+                    [
+                        "get",
+                        "subclass"
+                    ],
+                    "subway",
+                    2,
+                    0
+                ],
+                "circle-stroke-color": "#000"
+            }
+        }
+    ]
+}

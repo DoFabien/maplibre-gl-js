@@ -1,0 +1,927 @@
+[
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.363433837890625,
+          48.87397027462097
+        ],
+        [
+          2.3633748292922974,
+          48.873949104985996
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "foot": "designated",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps"
+    },
+    "id": 1861,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3637449741363525,
+          48.87313053889696
+        ],
+        [
+          2.363610863685608,
+          48.87308819890734
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps",
+      "surface": "paved"
+    },
+    "id": 1860,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.365858554840088,
+          48.87087588460284
+        ],
+        [
+          2.365901470184326,
+          48.870889998560784
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps",
+      "surface": "paved"
+    },
+    "id": 1859,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3662233352661133,
+          48.86970794078829
+        ],
+        [
+          2.3663735389709473,
+          48.869757340776715
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps",
+      "surface": "paved"
+    },
+    "id": 1858,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3640185594558716,
+          48.873225803742486
+        ],
+        [
+          2.3637449741363525,
+          48.87313053889696
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "subclass": "footway"
+    },
+    "id": 1857,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.36555814743042,
+          48.87078061528271
+        ],
+        [
+          2.365858554840088,
+          48.87087588460284
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "subclass": "footway",
+      "surface": "paved"
+    },
+    "id": 1855,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.365504503250122,
+          48.870762972796115
+        ],
+        [
+          2.36555814743042,
+          48.87078061528271
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps",
+      "surface": "paved"
+    },
+    "id": 1854,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3631656169891357,
+          48.87387853947138
+        ],
+        [
+          2.363235354423523,
+          48.873903237412804
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "foot": "designated",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps"
+    },
+    "id": 1853,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3651719093322754,
+          48.8718356246722
+        ],
+        [
+          2.365230917930603,
+          48.87176152774913
+        ],
+        [
+          2.36531138420105,
+          48.87178622673568
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps"
+    },
+    "id": 1852,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.365826368331909,
+          48.870949982837544
+        ],
+        [
+          2.3657137155532837,
+          48.8709111694902
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "bicycle": "yes",
+      "brunnel": "bridge",
+      "class": "service",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "surface": "paved"
+    },
+    "id": 1851,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3641151189804077,
+          48.87317640717856
+        ],
+        [
+          2.3639005422592163,
+          48.873021160517226
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "bicycle": "yes",
+      "brunnel": "bridge",
+      "class": "service",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "surface": "paved"
+    },
+    "id": 1850,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3647749423980713,
+          48.87170860130834
+        ],
+        [
+          2.3651719093322754,
+          48.8718356246722
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "subclass": "footway"
+    },
+    "id": 1849,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3663735389709473,
+          48.869757340776715
+        ],
+        [
+          2.3666417598724365,
+          48.86984908348296
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "subclass": "footway"
+    },
+    "id": 1848,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.363235354423523,
+          48.873903237412804
+        ],
+        [
+          2.3633748292922974,
+          48.873949104985996
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "foot": "designated",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "subclass": "footway"
+    },
+    "id": 1847,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.364152669906616,
+          48.87326814361563
+        ],
+        [
+          2.3640185594558716,
+          48.873225803742486
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps",
+      "surface": "paved"
+    },
+    "id": 1845,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3666417598724365,
+          48.86984908348296
+        ],
+        [
+          2.366781234741211,
+          48.86989495477303
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps",
+      "surface": "paved"
+    },
+    "id": 1844,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3646515607833862,
+          48.871736828750386
+        ],
+        [
+          2.3647212982177734,
+          48.87177916988364
+        ],
+        [
+          2.3647749423980713,
+          48.87170860130834
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "bridge",
+      "class": "path",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 1,
+      "subclass": "steps"
+    },
+    "id": 1843,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3657137155532837,
+          48.8709111694902
+        ],
+        [
+          2.365477681159973,
+          48.870833542705185
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "bicycle": "yes",
+      "brunnel": "bridge",
+      "class": "service",
+      "layer": 1,
+      "oneway": 0,
+      "ramp": 0,
+      "surface": "paved"
+    },
+    "id": 1842,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3579835891723633,
+          48.877311436390784
+        ],
+        [
+          2.3579245805740356,
+          48.87719853910798
+        ],
+        [
+          2.3578816652297974,
+          48.87708211351821
+        ],
+        [
+          2.3578548431396484,
+          48.87695157541353
+        ],
+        [
+          2.357693910598755,
+          48.875896673906055
+        ],
+        [
+          2.357645630836487,
+          48.87546623947594
+        ],
+        [
+          2.3575276136398315,
+          48.87507813968355
+        ],
+        [
+          2.3572486639022827,
+          48.87452068198621
+        ],
+        [
+          2.3563045263290405,
+          48.87289061181548
+        ],
+        [
+          2.3553013801574707,
+          48.87110876439951
+        ],
+        [
+          2.354298233985901,
+          48.86934802511465
+        ],
+        [
+          2.353675961494446,
+          48.86822238977888
+        ],
+        [
+          2.3528283834457397,
+          48.86671562196901
+        ],
+        [
+          2.351723313331604,
+          48.8646724146914
+        ],
+        [
+          2.3516643047332764,
+          48.864598307160236
+        ],
+        [
+          2.3515838384628296,
+          48.86454184420569
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "tunnel",
+      "class": "transit",
+      "layer": -3,
+      "oneway": 1,
+      "ramp": 0,
+      "subclass": "subway"
+    },
+    "id": 48,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.351626753807068,
+          48.86451714164306
+        ],
+        [
+          2.351728677749634,
+          48.86459124929442
+        ],
+        [
+          2.351803779602051,
+          48.86467947254579
+        ],
+        [
+          2.3529088497161865,
+          48.86670150683358
+        ],
+        [
+          2.353767156600952,
+          48.86821180374645
+        ],
+        [
+          2.3543840646743774,
+          48.869376253888504
+        ],
+        [
+          2.3554033041000366,
+          48.871091122028616
+        ],
+        [
+          2.35606849193573,
+          48.87230843102577
+        ],
+        [
+          2.35731303691864,
+          48.87450304081844
+        ],
+        [
+          2.357591986656189,
+          48.875067555101595
+        ],
+        [
+          2.3577046394348145,
+          48.87546271130958
+        ],
+        [
+          2.3577743768692017,
+          48.87612247409325
+        ],
+        [
+          2.3578977584838867,
+          48.87694804735193
+        ],
+        [
+          2.3579245805740356,
+          48.87708211351821
+        ],
+        [
+          2.357962131500244,
+          48.877191483019374
+        ],
+        [
+          2.358015775680542,
+          48.877300852281365
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "tunnel",
+      "class": "transit",
+      "layer": -3,
+      "oneway": 1,
+      "ramp": 0,
+      "subclass": "subway"
+    },
+    "id": 41,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3567497730255127,
+          48.865318204246506
+        ],
+        [
+          2.3569267988204956,
+          48.86526879987548
+        ],
+        [
+          2.359212040901184,
+          48.8647676956416
+        ],
+        [
+          2.3593997955322266,
+          48.864742993190475
+        ],
+        [
+          2.3595821857452393,
+          48.86473593534504
+        ],
+        [
+          2.359764575958252,
+          48.864742993190475
+        ],
+        [
+          2.3599308729171753,
+          48.86477122456222
+        ],
+        [
+          2.3600703477859497,
+          48.864817100507366
+        ],
+        [
+          2.360183000564575,
+          48.864887678802404
+        ],
+        [
+          2.3602795600891113,
+          48.86497590153118
+        ],
+        [
+          2.36056387424469,
+          48.865480532550805
+        ],
+        [
+          2.360633611679077,
+          48.86555110991017
+        ],
+        [
+          2.3617225885391235,
+          48.866263935660214
+        ],
+        [
+          2.361931800842285,
+          48.86642273209287
+        ],
+        [
+          2.3629671335220337,
+          48.86730845406211
+        ],
+        [
+          2.3631173372268677,
+          48.86741784493077
+        ],
+        [
+          2.363262176513672,
+          48.867499005743326
+        ],
+        [
+          2.3634177446365356,
+          48.86755193663711
+        ],
+        [
+          2.363632321357727,
+          48.86759781003312
+        ],
+        [
+          2.364179491996765,
+          48.867693085413464
+        ],
+        [
+          2.3643243312835693,
+          48.8677319012572
+        ],
+        [
+          2.3644906282424927,
+          48.8677848319046
+        ],
+        [
+          2.366384267807007,
+          48.868476453885535
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "tunnel",
+      "class": "transit",
+      "layer": -4,
+      "oneway": 1,
+      "ramp": 0,
+      "subclass": "subway"
+    },
+    "id": 20,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.366384267807007,
+          48.868476453885535
+        ],
+        [
+          2.365960478782654,
+          48.86835295066146
+        ],
+        [
+          2.3643136024475098,
+          48.86775660223296
+        ],
+        [
+          2.3640239238739014,
+          48.867689556698906
+        ],
+        [
+          2.363610863685608,
+          48.86762251107507
+        ],
+        [
+          2.363407015800476,
+          48.86758016642423
+        ],
+        [
+          2.363229990005493,
+          48.867520178107554
+        ],
+        [
+          2.363085150718689,
+          48.86743901732936
+        ],
+        [
+          2.3629242181777954,
+          48.86731904028565
+        ],
+        [
+          2.3618996143341064,
+          48.86644390491247
+        ],
+        [
+          2.3616957664489746,
+          48.866285108547004
+        ],
+        [
+          2.3606979846954346,
+          48.865639331469424
+        ],
+        [
+          2.3606014251708984,
+          48.86556875423446
+        ],
+        [
+          2.3605316877365112,
+          48.86549817689999
+        ],
+        [
+          2.3604780435562134,
+          48.86541701284227
+        ],
+        [
+          2.360242009162903,
+          48.8649829593428
+        ],
+        [
+          2.3601454496383667,
+          48.8649053233606
+        ],
+        [
+          2.360043525695801,
+          48.864841802921944
+        ],
+        [
+          2.359909415245056,
+          48.864799455918046
+        ],
+        [
+          2.3597538471221924,
+          48.86477122456222
+        ],
+        [
+          2.359592914581299,
+          48.86476416672079
+        ],
+        [
+          2.3594266176223755,
+          48.86477122456222
+        ],
+        [
+          2.359244227409363,
+          48.864792398080596
+        ],
+        [
+          2.356937527656555,
+          48.86529350206709
+        ],
+        [
+          2.3567497730255127,
+          48.865318204246506
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "tunnel",
+      "class": "transit",
+      "layer": -4,
+      "oneway": 1,
+      "ramp": 0,
+      "subclass": "subway"
+    },
+    "id": 12,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  }
+]

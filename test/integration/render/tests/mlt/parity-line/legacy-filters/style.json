@@ -1,0 +1,102 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "in",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "all",
+                [
+                    "in",
+                    "class",
+                    "primary",
+                    "secondary"
+                ],
+                [
+                    "!=",
+                    "brunnel",
+                    "tunnel"
+                ]
+            ],
+            "paint": {
+                "line-color": "#c0392b",
+                "line-width": 3
+            }
+        },
+        {
+            "id": "not-in",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "all",
+                [
+                    "!in",
+                    "class",
+                    "primary",
+                    "secondary",
+                    "path"
+                ],
+                [
+                    "==",
+                    "$type",
+                    "LineString"
+                ]
+            ],
+            "paint": {
+                "line-color": "#2980b9",
+                "line-width": 1
+            }
+        },
+        {
+            "id": "has",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "all",
+                [
+                    "has",
+                    "service"
+                ],
+                [
+                    "!has",
+                    "surface"
+                ]
+            ],
+            "paint": {
+                "line-color": "#27ae60",
+                "line-width": 2
+            }
+        }
+    ]
+}

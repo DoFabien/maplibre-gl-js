@@ -1,0 +1,72 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "landcover",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landcover",
+            "paint": {
+                "fill-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "wood",
+                    "#5fa35f",
+                    "grass",
+                    "#a8d08d",
+                    "#d9c97a"
+                ]
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#5b9bd5",
+                "fill-opacity": 0.5
+            }
+        },
+        {
+            "id": "building",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "building",
+            "paint": {
+                "fill-color": "#b9a58c",
+                "fill-opacity": 0.6
+            }
+        }
+    ]
+}

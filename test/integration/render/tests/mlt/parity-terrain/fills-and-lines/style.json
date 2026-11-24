@@ -1,0 +1,83 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256,
+            "timeout": 120000
+        }
+    },
+    "center": [
+        13.418056,
+        52.499167
+    ],
+    "zoom": 14,
+    "terrain": {
+        "source": "dem",
+        "exaggeration": 1
+    },
+    "pitch": 45,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/{z}-{x}-{y}.mvt"
+            ]
+        },
+        "dem": {
+            "type": "raster-dem",
+            "tiles": [
+                "local://tiles/terrain/10-189-401.terrain.png"
+            ],
+            "maxzoom": 12,
+            "tileSize": 1024
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "landuse",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landuse",
+            "paint": {
+                "fill-color": "#a8d08d"
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#5b9bd5"
+            }
+        },
+        {
+            "id": "building",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "building",
+            "paint": {
+                "fill-color": "#b9a58c"
+            }
+        },
+        {
+            "id": "roads",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "road",
+            "paint": {
+                "line-color": "#555",
+                "line-width": 2
+            }
+        }
+    ]
+}

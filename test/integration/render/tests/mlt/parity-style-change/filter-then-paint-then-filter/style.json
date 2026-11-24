@@ -1,0 +1,134 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256,
+            "operations": [
+                [
+                    "wait"
+                ],
+                [
+                    "setFilter",
+                    "landuse",
+                    [
+                        "!=",
+                        [
+                            "get",
+                            "class"
+                        ],
+                        "residential"
+                    ]
+                ],
+                [
+                    "wait"
+                ],
+                [
+                    "setPaintProperty",
+                    "landcover",
+                    "fill-color",
+                    [
+                        "match",
+                        [
+                            "get",
+                            "subclass"
+                        ],
+                        "park",
+                        "#145a32",
+                        "#a8d08d"
+                    ]
+                ],
+                [
+                    "wait"
+                ],
+                [
+                    "setFilter",
+                    "landcover",
+                    [
+                        "has",
+                        "subclass"
+                    ]
+                ],
+                [
+                    "wait"
+                ]
+            ]
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "landuse",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landuse",
+            "paint": {
+                "fill-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "school",
+                    "#e8b4b8",
+                    "residential",
+                    "#ddd6c8",
+                    "pitch",
+                    "#8fce8f",
+                    "university",
+                    "#c9b4e8",
+                    "#e6e0a8"
+                ]
+            }
+        },
+        {
+            "id": "landcover",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landcover",
+            "paint": {
+                "fill-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "wood",
+                    "#5fa35f",
+                    "grass",
+                    "#a8d08d",
+                    "#d9c97a"
+                ]
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#5b9bd5"
+            }
+        }
+    ]
+}

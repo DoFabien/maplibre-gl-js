@@ -1,0 +1,61 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        22.5,
+        55.77
+    ],
+    "zoom": 3,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "ocean",
+                    "#5b9bd5",
+                    "#1f4e79"
+                ],
+                "fill-outline-color": "#0b2a4a"
+            }
+        },
+        {
+            "id": "ice",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landcover",
+            "paint": {
+                "fill-color": "#ffffff",
+                "fill-opacity": 0.8
+            }
+        }
+    ]
+}

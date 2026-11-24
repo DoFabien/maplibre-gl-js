@@ -19,8 +19,10 @@ coverage
 bench-baseline.json
 test/integration/**/results*.html
 test/integration/**/actual.png
+test/integration/**/actual-mlt*.png
 test/integration/**/actual.json
 test/integration/**/diff.png
+test/integration/**/diff-mlt*.png
 test/integration/**/test-results.xml
 test/integration/**/results*.txt
 test/integration/dist/**/*.js

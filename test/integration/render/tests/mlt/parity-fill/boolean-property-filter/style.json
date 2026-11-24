@@ -1,0 +1,65 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "hidden",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "building",
+            "filter": [
+                "==",
+                [
+                    "get",
+                    "hide_3d"
+                ],
+                true
+            ],
+            "paint": {
+                "fill-color": "#c0392b"
+            }
+        },
+        {
+            "id": "shown",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "building",
+            "filter": [
+                "!",
+                [
+                    "has",
+                    "hide_3d"
+                ]
+            ],
+            "paint": {
+                "fill-color": "#2980b9"
+            }
+        }
+    ]
+}

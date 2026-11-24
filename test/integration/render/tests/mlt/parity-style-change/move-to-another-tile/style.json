@@ -1,0 +1,84 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256,
+            "operations": [
+                [
+                    "wait"
+                ],
+                [
+                    "setCenter",
+                    [
+                        13.407,
+                        52.506
+                    ]
+                ],
+                [
+                    "wait"
+                ],
+                [
+                    "setPaintProperty",
+                    "building",
+                    "fill-color",
+                    "#2980b9"
+                ],
+                [
+                    "wait"
+                ]
+            ]
+        }
+    },
+    "center": [
+        13.418056,
+        52.499167
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/{z}-{x}-{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "landuse",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "landuse",
+            "paint": {
+                "fill-color": "#a8d08d"
+            }
+        },
+        {
+            "id": "building",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "building",
+            "paint": {
+                "fill-color": "#b9a58c"
+            }
+        },
+        {
+            "id": "roads",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "road",
+            "paint": {
+                "line-color": "#555",
+                "line-width": 1
+            }
+        }
+    ]
+}

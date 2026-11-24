@@ -1,0 +1,48 @@
+[
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.358584403991699,
+        48.87436896774008
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "suburb",
+      "name": "Faubourg Saint-Martin",
+      "name:latin": "Faubourg Saint-Martin",
+      "name_de": "Faubourg Saint-Martin",
+      "name_en": "Faubourg Saint-Martin",
+      "name_int": "Faubourg Saint-Martin",
+      "rank": 13
+    },
+    "id": 54413622380,
+    "source": "tiles",
+    "sourceLayer": "place",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.35606849193573,
+        48.87584022369998
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "suburb",
+      "name": "Faubourg Saint-Denis",
+      "name:latin": "Faubourg Saint-Denis",
+      "name_de": "Faubourg Saint-Denis",
+      "name_en": "Faubourg Saint-Denis",
+      "name_int": "Faubourg Saint-Denis",
+      "rank": 12
+    },
+    "id": 54413622370,
+    "source": "tiles",
+    "sourceLayer": "place",
+    "state": {}
+  }
+]

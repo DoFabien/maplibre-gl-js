@@ -1,0 +1,64 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        0,
+        0
+    ],
+    "zoom": 2,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/{z}-{x}-{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#cfe2f3"
+            }
+        },
+        {
+            "id": "hillshade",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "hillshade",
+            "paint": {
+                "fill-color": [
+                    "match",
+                    [
+                        "get",
+                        "class"
+                    ],
+                    "medium_shadow",
+                    "#444",
+                    "full_shadow",
+                    "#000",
+                    "medium_highlight",
+                    "#e67e22",
+                    "#c0392b"
+                ],
+                "fill-opacity": 0.5
+            }
+        }
+    ]
+}

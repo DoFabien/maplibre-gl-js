@@ -1,0 +1,86 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 256,
+      "height": 256,
+      "queryGeometry": [
+        [
+          112,
+          112
+        ],
+        [
+          144,
+          144
+        ]
+      ]
+    }
+  },
+  "center": [
+    2.362,
+    48.872
+  ],
+  "zoom": 14,
+  "sources": {
+    "tiles": {
+      "type": "vector",
+      "maxzoom": 14,
+      "tiles": [
+        "local://tiles/omt/{z}/{x}/{y}.mvt"
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f4f1ea"
+      }
+    },
+    {
+      "id": "roads",
+      "type": "line",
+      "source": "tiles",
+      "source-layer": "transportation",
+      "paint": {
+        "line-color": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "primary",
+          "#c0392b",
+          "secondary",
+          "#e67e22",
+          "tertiary",
+          "#f1c40f",
+          "minor",
+          "#7f8c8d",
+          "rail",
+          "#2c3e50",
+          "transit",
+          "#8e44ad",
+          "#bdc3c7"
+        ],
+        "line-width": [
+          "match",
+          [
+            "get",
+            "class"
+          ],
+          "primary",
+          5,
+          "secondary",
+          4,
+          "tertiary",
+          3,
+          "minor",
+          2,
+          1
+        ]
+      }
+    }
+  ]
+}

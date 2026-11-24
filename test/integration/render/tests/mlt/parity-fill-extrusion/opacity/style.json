@@ -1,0 +1,68 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "pitch": 50,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#5b9bd5"
+            }
+        },
+        {
+            "id": "building-3d",
+            "type": "fill-extrusion",
+            "source": "tiles",
+            "source-layer": "building",
+            "paint": {
+                "fill-extrusion-color": "#b9a58c",
+                "fill-extrusion-height": [
+                    "coalesce",
+                    [
+                        "get",
+                        "render_height"
+                    ],
+                    5
+                ],
+                "fill-extrusion-base": [
+                    "coalesce",
+                    [
+                        "get",
+                        "render_min_height"
+                    ],
+                    0
+                ],
+                "fill-extrusion-opacity": 0.6
+            }
+        }
+    ]
+}

@@ -1,0 +1,86 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256,
+            "operations": [
+                [
+                    "wait"
+                ],
+                [
+                    "setGlobalStateProperty",
+                    "maxRank",
+                    12
+                ],
+                [
+                    "wait"
+                ],
+                [
+                    "setGlobalStateProperty",
+                    "size",
+                    3
+                ],
+                [
+                    "wait"
+                ]
+            ]
+        }
+    },
+    "center": [2.362, 48.872],
+    "zoom": 15.1,
+    "state": {
+        "maxRank": {
+            "default": 3
+        },
+        "size": {
+            "default": 2
+        }
+    },
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "poi",
+            "type": "circle",
+            "source": "tiles",
+            "source-layer": "poi",
+            "filter": [
+                "<=",
+                [
+                    "get",
+                    "rank"
+                ],
+                [
+                    "global-state",
+                    "maxRank"
+                ]
+            ],
+            "paint": {
+                "circle-radius": [
+                    "*",
+                    [
+                        "global-state",
+                        "size"
+                    ],
+                    2
+                ],
+                "circle-color": "#c0392b"
+            }
+        }
+    ]
+}

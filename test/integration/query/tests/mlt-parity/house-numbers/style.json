@@ -1,0 +1,52 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 256,
+      "height": 256,
+      "queryGeometry": [
+        [
+          120,
+          120
+        ],
+        [
+          136,
+          136
+        ]
+      ]
+    }
+  },
+  "center": [
+    2.362,
+    48.872
+  ],
+  "zoom": 14,
+  "sources": {
+    "tiles": {
+      "type": "vector",
+      "maxzoom": 14,
+      "tiles": [
+        "local://tiles/omt/{z}/{x}/{y}.mvt"
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#f4f1ea"
+      }
+    },
+    {
+      "id": "housenumber",
+      "type": "circle",
+      "source": "tiles",
+      "source-layer": "housenumber",
+      "paint": {
+        "circle-radius": 3,
+        "circle-color": "#2c3e50"
+      }
+    }
+  ]
+}

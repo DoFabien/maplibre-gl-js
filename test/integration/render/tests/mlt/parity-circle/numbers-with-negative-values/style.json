@@ -1,0 +1,92 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "poi",
+            "type": "circle",
+            "source": "tiles",
+            "source-layer": "poi",
+            "filter": [
+                "<=",
+                [
+                    "get",
+                    "rank"
+                ],
+                30
+            ],
+            "paint": {
+                "circle-radius": [
+                    "interpolate",
+                    [
+                        "linear"
+                    ],
+                    [
+                        "get",
+                        "rank"
+                    ],
+                    1,
+                    6,
+                    30,
+                    2
+                ],
+                "circle-color": [
+                    "case",
+                    [
+                        "<",
+                        [
+                            "coalesce",
+                            [
+                                "get",
+                                "level"
+                            ],
+                            0
+                        ],
+                        0
+                    ],
+                    "#2980b9",
+                    [
+                        ">",
+                        [
+                            "coalesce",
+                            [
+                                "get",
+                                "level"
+                            ],
+                            0
+                        ],
+                        0
+                    ],
+                    "#c0392b",
+                    "#7f8c8d"
+                ]
+            }
+        }
+    ]
+}

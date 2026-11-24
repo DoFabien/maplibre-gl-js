@@ -1,0 +1,83 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "surface",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "all",
+                [
+                    "==",
+                    [
+                        "geometry-type"
+                    ],
+                    "LineString"
+                ],
+                [
+                    "has",
+                    "layer"
+                ]
+            ],
+            "paint": {
+                "line-color": "#27ae60",
+                "line-width": 3
+            }
+        },
+        {
+            "id": "other",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "all",
+                [
+                    "==",
+                    [
+                        "geometry-type"
+                    ],
+                    "LineString"
+                ],
+                [
+                    "!",
+                    [
+                        "has",
+                        "layer"
+                    ]
+                ]
+            ],
+            "paint": {
+                "line-color": "#999",
+                "line-width": 1
+            }
+        }
+    ]
+}

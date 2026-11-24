@@ -1,0 +1,223 @@
+[
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.361609935760498,
+        48.871980289777184
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "9"
+    },
+    "id": 4193,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.361760139465332,
+        48.872015573885676
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "8"
+    },
+    "id": 4191,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3621678352355957,
+        48.87224844837763
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "6"
+    },
+    "id": 3377,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3620444536209106,
+        48.87219199405487
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "3"
+    },
+    "id": 2390,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3616045713424683,
+        48.871800340436806
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "4"
+    },
+    "id": 2082,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3616743087768555,
+        48.871906193068355
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "6"
+    },
+    "id": 1352,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3623716831207275,
+        48.87213553966842
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "4"
+    },
+    "id": 618,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3623931407928467,
+        48.87170507287695
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "44"
+    },
+    "id": 615,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.362232208251953,
+        48.87170507287695
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "53"
+    },
+    "id": 613,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3623502254486084,
+        48.871817982557644
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "55"
+    },
+    "id": 608,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3616689443588257,
+        48.87205085796927
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "11"
+    },
+    "id": 607,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.361540198326111,
+        48.871839153094385
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "7"
+    },
+    "id": 334,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.361615300178528,
+        48.8718356246722
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "housenumber": "4"
+    },
+    "id": 121,
+    "source": "tiles",
+    "sourceLayer": "housenumber",
+    "state": {}
+  }
+]

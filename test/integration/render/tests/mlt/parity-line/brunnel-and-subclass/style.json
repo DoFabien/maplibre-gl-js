@@ -1,0 +1,91 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        2.362,
+        48.872
+    ],
+    "zoom": 14,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "tunnels",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "==",
+                [
+                    "get",
+                    "brunnel"
+                ],
+                "tunnel"
+            ],
+            "paint": {
+                "line-color": "#7f8c8d",
+                "line-width": 3,
+                "line-dasharray": [
+                    1,
+                    1
+                ]
+            }
+        },
+        {
+            "id": "bridges",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "==",
+                [
+                    "get",
+                    "brunnel"
+                ],
+                "bridge"
+            ],
+            "paint": {
+                "line-color": "#000",
+                "line-width": 4,
+                "line-gap-width": 2
+            }
+        },
+        {
+            "id": "steps",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "transportation",
+            "filter": [
+                "==",
+                [
+                    "get",
+                    "subclass"
+                ],
+                "steps"
+            ],
+            "paint": {
+                "line-color": "#c0392b",
+                "line-width": 2
+            }
+        }
+    ]
+}

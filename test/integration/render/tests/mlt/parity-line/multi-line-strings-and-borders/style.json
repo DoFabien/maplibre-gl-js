@@ -1,0 +1,81 @@
+{
+    "version": 8,
+    "metadata": {
+        "test": {
+            "width": 256,
+            "height": 256
+        }
+    },
+    "center": [
+        22.5,
+        55.77
+    ],
+    "zoom": 3,
+    "sources": {
+        "tiles": {
+            "type": "vector",
+            "maxzoom": 14,
+            "tiles": [
+                "local://tiles/omt/{z}/{x}/{y}.mvt"
+            ]
+        }
+    },
+    "layers": [
+        {
+            "id": "background",
+            "type": "background",
+            "paint": {
+                "background-color": "#f4f1ea"
+            }
+        },
+        {
+            "id": "water",
+            "type": "fill",
+            "source": "tiles",
+            "source-layer": "water",
+            "paint": {
+                "fill-color": "#cfe2f3"
+            }
+        },
+        {
+            "id": "borders",
+            "type": "line",
+            "source": "tiles",
+            "source-layer": "boundary",
+            "paint": {
+                "line-color": [
+                    "case",
+                    [
+                        "==",
+                        [
+                            "get",
+                            "maritime"
+                        ],
+                        1
+                    ],
+                    "#2980b9",
+                    [
+                        "==",
+                        [
+                            "get",
+                            "disputed"
+                        ],
+                        1
+                    ],
+                    "#c0392b",
+                    "#333"
+                ],
+                "line-width": [
+                    "match",
+                    [
+                        "get",
+                        "admin_level"
+                    ],
+                    2,
+                    2,
+                    1
+                ]
+            }
+        }
+    ]
+}

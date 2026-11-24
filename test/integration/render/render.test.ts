@@ -8,6 +8,8 @@ import {globSync} from 'glob';
 import http from 'http';
 import {ensureError} from '../../../src/util/util.ts';
 import {localizeURLs} from '../lib/localize-urls.ts';
+import {hasMltTwins, isWrittenForMltTwins, readMltTwins, serveMltTwinTiles, MLT_TWIN_NAME, RUNS_MLT_TWINS} from '../lib/mlt-twins.ts';
+import {geoJsonMltTwinSkipReason, readGeoJsonMltTwin, serveGeoJsonMltTiles, GEOJSON_MLT_TWIN_NAME} from '../lib/geojson-mlt-twins.ts';
 import {launchPuppeteer, startCoverage, stopCoverageAndReport} from '../lib/puppeteer_config.ts';
 import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi, type TestContext} from 'vitest';
 
@@ -41,6 +43,12 @@ type RenderTestContext = TestContext & {page: Page};
 
 type TestData = {
     id: string;
+    /**
+     * Set on the MLT twin of a test, which reads the data of that test as MLT tiles: the id of that test, whose
+     * expected images the twin is compared with and never updates, and the name of the twin, which tells whether
+     * it reads its vector tiles or its GeoJSON sources as MLT tiles.
+     */
+    mltTwin?: {of: string; name: typeof MLT_TWIN_NAME | typeof GEOJSON_MLT_TWIN_NAME};
     width: number;
     height: number;
     pixelRatio: number;
@@ -77,6 +85,11 @@ type TestData = {
     error?: Error;
     maxPitch: number;
     maxZoom: number;
+    /**
+     * Draws a vector source past its maxzoom from its maxzoom tile scaled up, as a GeoJSON source draws, rather than
+     * from tiles sliced out of it.
+     */
+    overscaleWithoutSlicing?: boolean;
     continuesRepaint: boolean;
     // Crop PNG results if they're too large
     reportWidth: number;
@@ -111,14 +124,15 @@ type TestStats = {
  * @returns nothing as it updates the testData object
  */
 function compareRenderResults(directory: string, testData: TestData, data: Uint8Array) {
-    const dir = path.join(directory, testData.id);
+    const twin = testData.mltTwin;
+    const dir = path.join(directory, twin?.of ?? testData.id);
     if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir);
     }
 
     const expectedPath = path.join(dir, 'expected.png');
-    const actualPath = path.join(dir, 'actual.png');
-    const diffPath = path.join(dir, 'diff.png');
+    const actualPath = path.join(dir, twin ? `actual-${twin.name}.png` : 'actual.png');
+    const diffPath = path.join(dir, twin ? `diff-${twin.name}.png` : 'diff.png');
 
     const width = Math.floor(testData.reportWidth ?? testData.width * testData.pixelRatio);
     const height = Math.floor(testData.reportHeight ?? testData.height * testData.pixelRatio);
@@ -181,14 +195,36 @@ function compareRenderResults(directory: string, testData: TestData, data: Uint8
     testData.difference = minDiff;
     testData.ok = minDiff <= testData.allowed;
 
-    if (!testData.ok && process.env.UPDATE) {
+    if (!testData.ok && process.env.UPDATE && !twin) {
         console.log(`Updating ${expectedPath}`);
         fs.writeFileSync(expectedPath, PNG.sync.write(actualImg));
     }
 }
 
+/** A copy of a test that runs as one of its MLT twins, named after the twin and compared with the expected images of the test. */
+function mltTwin(style: StyleWithTestData, name: typeof MLT_TWIN_NAME | typeof GEOJSON_MLT_TWIN_NAME): StyleWithTestData {
+    const {id} = style.metadata.test;
+    const twin = structuredClone(style);
+    twin.metadata.test.id = `${name}/${id}`;
+    twin.metadata.test.mltTwin = {of: id, name};
+    return twin;
+}
+
 /**
- * Gets all the tests from the file system looking for style.json files.
+ * The MLT twins of a test, when the tests run as their twins, see {@link RUNS_MLT_TWINS}, and the test has some: the
+ * same test once with its vector tiles encoded as MLT, see {@link hasMltTwins}, and once with its GeoJSON sources
+ * cut into MLT tiles, see {@link geoJsonMltTwinSkipReason}.
+ */
+function mltTwins(style: StyleWithTestData): StyleWithTestData[] {
+    if (!RUNS_MLT_TWINS) return [];
+    const twins = hasMltTwins(style) ? [mltTwin(style, MLT_TWIN_NAME)] : [];
+    if (!geoJsonMltTwinSkipReason(style)) twins.push(mltTwin(style, GEOJSON_MLT_TWIN_NAME));
+    return twins;
+}
+
+/**
+ * Gets all the tests from the file system looking for style.json files, each followed by its MLT twins when it
+ * has some, see {@link mltTwins}. The tests written for the twins are left out when the twins do not run.
  *
  * @param options - The options
  * @param directory - The base directory
@@ -212,7 +248,9 @@ function getTestStyles(directory: string): StyleWithTestData[] {
             };
 
             return style;
-        });
+        })
+        .filter(style => RUNS_MLT_TWINS || !isWrittenForMltTwins(style.metadata.test.id))
+        .flatMap(style => [style, ...mltTwins(style)]);
 }
 
 /**
@@ -704,7 +742,8 @@ async function getImageFromStyle(styleForTest: StyleWithTestData, page: Page): P
             crossSourceCollisions: typeof options.crossSourceCollisions === 'undefined' ? true : options.crossSourceCollisions,
             terrainSkirtLength: options.terrainSkirtLength,
             maxCanvasSize: [8192, 8192],
-            maxZoom: options.maxZoom
+            maxZoom: options.maxZoom,
+            ...(options.overscaleWithoutSlicing ? {zoomLevelsToOverscale: undefined} : {})
         });
 
         let idle = false;
@@ -832,7 +871,7 @@ async function createServer() {
         res.setHeader('Access-Control-Allow-Origin', '*'); // Allow all origins, or specify 'http://your-frontend-domain.com'
         res.setHeader('Access-Control-Allow-Methods', 'OPTIONS, GET, POST, PUT, DELETE');
         res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization'); // Include any custom headers your client might send
-        distMount(req, res, () => {
+        serveMltTwinTiles(req, res, () => serveGeoJsonMltTiles(req, res, () => distMount(req, res, () => {
             fontMount(req, res, () => {
                 mount(req, res, () => {
                     if (req.url.includes('/sparse204/1-')) {
@@ -844,7 +883,7 @@ async function createServer() {
                     }
                 });
             });
-        });
+        })));
     });
 
     const mvtServer = http.createServer(
@@ -955,6 +994,9 @@ describe('Render tests', () => {
         test.concurrent(style.metadata.test.id, {retry: 1, timeout: style.metadata.test.timeout || DEFAULT_TEST_TIMEOUT}, async ({page}: RenderTestContext) => {
             const serverPort = (server.address() as any).port;
             localizeURLs(style, serverPort, path.join(__dirname, '../'));
+            const twin = style.metadata.test.mltTwin;
+            if (twin?.name === MLT_TWIN_NAME) readMltTwins(style);
+            else if (twin) readGeoJsonMltTwin(style, style.metadata.test.id, serverPort);
             const data = await getImageFromStyle(style, page);
             compareRenderResults(directory, style.metadata.test, data);
             expect(style.metadata.test.ok).toBe(true);

@@ -1,0 +1,363 @@
+[
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3638200759887695,
+        48.87543448596966
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "lake",
+      "intermittent": 0,
+      "name": "Bassin des Récollets",
+      "name:latin": "Bassin des Récollets",
+      "name_de": "Bassin des Récollets",
+      "name_en": "Bassin des Récollets",
+      "name_int": "Bassin des Récollets"
+    },
+    "id": 769101011,
+    "source": "tiles",
+    "sourceLayer": "water_name",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3648232221603394,
+        48.871969704539794
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "lake",
+      "intermittent": 0,
+      "name": "Bassin des Marais",
+      "name:latin": "Bassin des Marais",
+      "name_de": "Bassin des Marais",
+      "name_en": "Bassin des Marais",
+      "name_int": "Bassin des Marais"
+    },
+    "id": 138623491,
+    "source": "tiles",
+    "sourceLayer": "water_name",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.367103099822998,
+          48.86904103617073
+        ],
+        [
+          2.3671674728393555,
+          48.868956349234054
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 12,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.366824150085449,
+          48.86939389686407
+        ],
+        [
+          2.367103099822998,
+          48.86904103617073
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 11,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3635894060134888,
+          48.87354688021935
+        ],
+        [
+          2.363862991333008,
+          48.87320110546662
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 10,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3657190799713135,
+          48.877639542672625
+        ],
+        [
+          2.3634231090545654,
+          48.87497935016475
+        ],
+        [
+          2.3633533716201782,
+          48.87489114507238
+        ],
+        [
+          2.3632460832595825,
+          48.87469709332177
+        ],
+        [
+          2.363213896751404,
+          48.87460888773177
+        ],
+        [
+          2.363187074661255,
+          48.8745065690525
+        ],
+        [
+          2.3631709814071655,
+          48.87438660895512
+        ],
+        [
+          2.3631709814071655,
+          48.87428076157153
+        ],
+        [
+          2.363208532333374,
+          48.87410082050542
+        ],
+        [
+          2.363262176513672,
+          48.87396674634911
+        ],
+        [
+          2.3633158206939697,
+          48.873903237412804
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 9,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.363862991333008,
+          48.87320110546662
+        ],
+        [
+          2.3639971017837524,
+          48.8730176321784
+        ],
+        [
+          2.36655056476593,
+          48.86974322649928
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 8,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3633158206939697,
+          48.873903237412804
+        ],
+        [
+          2.3635894060134888,
+          48.87354688021935
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 7,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.36655056476593,
+          48.86974322649928
+        ],
+        [
+          2.366824150085449,
+          48.86939389686407
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 6,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3670601844787598,
+          48.869002221342555
+        ],
+        [
+          2.367103099822998,
+          48.86904103617073
+        ],
+        [
+          2.3671674728393555,
+          48.86903750755124
+        ],
+        [
+          2.3672211170196533,
+          48.868973992357695
+        ],
+        [
+          2.367108464241028,
+          48.86893870610422
+        ],
+        [
+          2.3670601844787598,
+          48.869002221342555
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "canal",
+      "intermittent": 0,
+      "name_de": "",
+      "name_en": ""
+    },
+    "id": 5,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3671674728393555,
+          48.868956349234054
+        ],
+        [
+          2.369222044944763,
+          48.86630981023694
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "brunnel": "tunnel",
+      "class": "canal",
+      "intermittent": 0,
+      "name": "Canal Saint-Martin",
+      "name:latin": "Canal Saint-Martin",
+      "name_de": "Canal Saint-Martin",
+      "name_en": "Canal Saint-Martin",
+      "name_int": "Canal Saint-Martin"
+    },
+    "id": 3,
+    "source": "tiles",
+    "sourceLayer": "waterway",
+    "state": {}
+  }
+]

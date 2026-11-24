@@ -1,0 +1,77 @@
+[
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3604995012283325,
+        48.871189919225486
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "agg_stop": 1,
+      "class": "bus",
+      "name": "Jacques Bonsergent",
+      "name:latin": "Jacques Bonsergent",
+      "name_de": "Jacques Bonsergent",
+      "name_en": "Jacques Bonsergent",
+      "name_int": "Jacques Bonsergent",
+      "rank": 8,
+      "subclass": "bus_stop"
+    },
+    "id": 20424622490,
+    "source": "tiles",
+    "sourceLayer": "poi",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.3609769344329834,
+        48.87095703980657
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "agg_stop": 1,
+      "class": "bus",
+      "name": "Jacques Bonsergent",
+      "name:latin": "Jacques Bonsergent",
+      "name_de": "Jacques Bonsergent",
+      "name_en": "Jacques Bonsergent",
+      "name_int": "Jacques Bonsergent",
+      "rank": 6,
+      "subclass": "bus_stop"
+    },
+    "id": 24794928790,
+    "source": "tiles",
+    "sourceLayer": "poi",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        2.360756993293762,
+        48.871119349819054
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "agg_stop": 1,
+      "class": "railway",
+      "name": "Jacques Bonsergent",
+      "name:latin": "Jacques Bonsergent",
+      "name_de": "Jacques Bonsergent",
+      "name_en": "Jacques Bonsergent",
+      "name_int": "Jacques Bonsergent",
+      "rank": 3,
+      "subclass": "subway"
+    },
+    "id": 2513878130,
+    "source": "tiles",
+    "sourceLayer": "poi",
+    "state": {}
+  }
+]

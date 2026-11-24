@@ -15,8 +15,7 @@
     "sources": {
         "openmaptiles": {
             "type": "vector",
-            "encoding": "mlt",
-            "tiles": ["local://tiles/mlt/{z}/{x}/{y}.mlt"]
+            "tiles": ["local://tiles/from-mlt/omt/{z}/{x}/{y}.mvt"]
         }
     },
     "layers": [

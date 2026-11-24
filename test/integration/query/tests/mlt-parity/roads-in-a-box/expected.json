@@ -1,0 +1,169 @@
+[
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3620766401290894,
+          48.87148630964552
+        ],
+        [
+          2.3626023530960083,
+          48.871962647713616
+        ],
+        [
+          2.3632192611694336,
+          48.872506020416864
+        ],
+        [
+          2.363407015800476,
+          48.87265774031255
+        ],
+        [
+          2.3637449741363525,
+          48.87291531024465
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "minor",
+      "oneway": 1,
+      "ramp": 0,
+      "surface": "paved"
+    },
+    "id": 1558,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3618674278259277,
+          48.87222022122421
+        ],
+        [
+          2.3619210720062256,
+          48.87228373229701
+        ],
+        [
+          2.3619210720062256,
+          48.87232254457956
+        ],
+        [
+          2.361910343170166,
+          48.872343714902826
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "minor",
+      "oneway": 1,
+      "ramp": 0,
+      "service": "alley",
+      "surface": "paved"
+    },
+    "id": 1438,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3611271381378174,
+          48.871267545457584
+        ],
+        [
+          2.361534833908081,
+          48.87177211303057
+        ],
+        [
+          2.3618674278259277,
+          48.87222022122421
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "minor",
+      "oneway": 1,
+      "ramp": 0,
+      "service": "alley",
+      "surface": "paved"
+    },
+    "id": 1348,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.361910343170166,
+          48.872343714902826
+        ],
+        [
+          2.3615455627441406,
+          48.87253424740905
+        ],
+        [
+          2.3612451553344727,
+          48.87262245665693
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "class": "minor",
+      "oneway": 1,
+      "ramp": 0,
+      "service": "alley",
+      "surface": "paved"
+    },
+    "id": 1283,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  },
+  {
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [
+        [
+          2.3626023530960083,
+          48.871962647713616
+        ],
+        [
+          2.3622483015060425,
+          48.87217435206594
+        ],
+        [
+          2.361910343170166,
+          48.872343714902826
+        ]
+      ]
+    },
+    "type": "Feature",
+    "properties": {
+      "bicycle": "yes",
+      "class": "path",
+      "oneway": 0,
+      "ramp": 0,
+      "subclass": "pedestrian",
+      "surface": "paved"
+    },
+    "id": 639,
+    "source": "tiles",
+    "sourceLayer": "transportation",
+    "state": {}
+  }
+]
