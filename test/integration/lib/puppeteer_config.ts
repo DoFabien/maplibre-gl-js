@@ -3,7 +3,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {CoverageReport} from 'monocart-coverage-reports';
 
+/**
+ * Launches the browser the integration tests run in. It draws in software, so that every machine draws the same
+ * pixels as the reference images. With `RENDER_TEST_BROWSER` set to the path of a browser, that browser is
+ * launched instead and draws with the GPU of the machine: much faster, and a few pixels off the references.
+ */
 export async function launchPuppeteer(headless = true): Promise<Browser> {
+    const executablePath = process.env.RENDER_TEST_BROWSER;
+    if (executablePath) {
+        return puppeteer.launch({headless, executablePath, args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=default']});
+    }
     return puppeteer.launch({
         headless,
         args: [
