@@ -7,6 +7,8 @@ import {GlyphAtlas} from '../render/glyph_atlas.ts';
 import {EvaluationParameters} from '../style/evaluation_parameters.ts';
 import {OverscaledTileID} from '../tile/tile_id.ts';
 import {type GetDashesResponse, MessageType, type GetImagesResponse} from '../util/actor_messages.ts';
+import {getColumnarLayer, MLTVectorTile} from './vector_tile_mlt.ts';
+import {ColumnarFeatureRows} from '../data/bucket/columnar/feature_rows.ts';
 
 import type {Bucket, PopulateParameters} from '../data/bucket.ts';
 import type {IActor} from '../util/actor.ts';
@@ -64,10 +66,12 @@ export class WorkerTile {
         this.data = data;
 
         this.collisionBoxArray = new CollisionBoxArray();
-        const sourceLayerCoder = new DictionaryCoder(Object.keys(data.layers).sort());
+        const sourceLayerNames = Object.keys(data.layers).sort();
+        const sourceLayerCoder = new DictionaryCoder(sourceLayerNames);
 
         const featureIndex = new FeatureIndex(this.tileID, this.promoteId);
         featureIndex.bucketLayerIDs = [];
+        if (data instanceof MLTVectorTile) featureIndex.sourceLayerNames = sourceLayerNames;
 
         const buckets: {[_: string]: Bucket} = {};
 
@@ -94,8 +98,11 @@ export class WorkerTile {
             }
 
             const sourceLayerIndex = sourceLayerCoder.encode(sourceLayerId);
+            const columnarLayer = getColumnarLayer(sourceLayer);
+            let rows: ColumnarFeatureRows | undefined;
             const features = [];
-            for (let index = 0; index < sourceLayer.length; index++) {
+            const vectorTileFeatureCount = columnarLayer ? 0 : sourceLayer.length;
+            for (let index = 0; index < vectorTileFeatureCount; index++) {
                 const feature = sourceLayer.feature(index);
                 const id = featureIndex.getId(feature, sourceLayerId);
                 features.push({feature, id, index, sourceLayerIndex});
@@ -121,7 +128,12 @@ export class WorkerTile {
                     sourceID: this.source
                 });
 
-                bucket.populate(features, options, this.tileID.canonical);
+                if (columnarLayer) {
+                    rows ??= new ColumnarFeatureRows(columnarLayer, sourceLayerIndex, options);
+                    bucket.populateRows(rows, options, this.tileID.canonical);
+                } else {
+                    bucket.populate(features, options, this.tileID.canonical);
+                }
                 featureIndex.bucketLayerIDs.push(family.map((l) => l.id));
             }
         }

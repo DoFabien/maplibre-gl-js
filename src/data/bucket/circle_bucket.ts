@@ -28,6 +28,7 @@ import type Point from '@mapbox/point-geometry';
 import type {FeatureStates} from '../../source/source_state.ts';
 import type {ImagePosition} from '../../render/image_atlas.ts';
 import type {VectorTileLayerLike} from '@maplibre/vt-pbf';
+import type {ColumnarFeatureRows} from './columnar/feature_rows.ts';
 
 const VERTEX_MIN_VALUE = -32768; // -(2^15)
 
@@ -138,6 +139,27 @@ export class CircleBucket<Layer extends CircleStyleLayer | HeatmapStyleLayer> im
 
             this.addFeature(bucketFeature, geometry, index, canonical, granularity);
             options.featureIndex.insert(feature, geometry, index, sourceLayerIndex, this.index);
+        }
+    }
+
+    /**
+     * @internal
+     * Populates the bucket with the rows of a columnar layer that its filter selects, in the order of their sort
+     * key, as {@link CircleBucket.populate} populates it with vector tile features.
+     */
+    populateRows(rows: ColumnarFeatureRows, options: PopulateParameters, canonical: CanonicalTileID): void {
+        const styleLayer = this.layers[0];
+        const circleStyle = styleLayer.type === 'circle' ? styleLayer as CircleStyleLayer : undefined;
+        const subdivide = styleLayer.type === 'heatmap' || circleStyle?.paint.get('circle-pitch-alignment') === 'map';
+        const granularity = subdivide ? options.subdivisionGranularity.circle : 1;
+        const selection = rows.select(styleLayer, this.zoom, canonical);
+        const sortKeys = rows.sort(selection, circleStyle?.layout.get('circle-sort-key'), canonical);
+
+        for (let i = 0; i < selection.length; i++) {
+            const index = selection.get(i);
+            const bucketFeature = rows.bucketFeature(index, sortKeys?.[i]);
+            this.addFeature(bucketFeature, bucketFeature.geometry, index, canonical, granularity);
+            options.featureIndex.insert(rows.row(index), bucketFeature.geometry, index, rows.sourceLayerIndex, this.index);
         }
     }
 

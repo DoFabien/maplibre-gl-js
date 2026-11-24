@@ -33,7 +33,8 @@ import type Point from '@mapbox/point-geometry';
 import type {FeatureStates} from '../../source/source_state.ts';
 import type {ImagePosition} from '../../render/image_atlas.ts';
 import type {SubdivisionGranularitySetting} from '../../render/subdivision_granularity_settings.ts';
-import type {VectorTileLayerLike} from '@maplibre/vt-pbf';
+import type {VectorTileFeatureLike, VectorTileLayerLike} from '@maplibre/vt-pbf';
+import type {ColumnarFeatureRows} from './columnar/feature_rows.ts';
 
 const FACTOR = Math.pow(2, 13);
 
@@ -103,8 +104,7 @@ export class FillExtrusionBucket implements Bucket {
 
         const globalProperties = new EvaluationParameters(this.zoom);
         const layer = this.layers[0];
-        const roundedCornerDistanceInMeters = layer.layout.get('fill-extrusion-rounded-corner-distance');
-        const roundedCornerDistance = roundedCornerDistanceInMeters > 0 ? getTileUnitsForMeters(roundedCornerDistanceInMeters, canonical) : 0;
+        const roundedCornerDistance = this.roundedCornerTileUnits(canonical);
         const needGeometry = layer._featureFilter.needGeometry;
 
         for (const {feature, id, index, sourceLayerIndex} of features) {
@@ -125,14 +125,49 @@ export class FillExtrusionBucket implements Bucket {
                 patterns: {}
             };
 
-            if (this.hasDependencies) {
-                this.features.push(addPatternDependencies('fill-extrusion', this.layers, bucketFeature, {zoom: this.zoom}, options));
-            } else {
-                this.addFeature(bucketFeature, bucketFeature.geometry, index, canonical, {}, options.subdivisionGranularity);
-            }
-
-            options.featureIndex.insert(feature, bucketFeature.geometry, index, sourceLayerIndex, this.index, true);
+            this.populateFeature(bucketFeature, feature, options, canonical);
         }
+    }
+
+    /**
+     * @internal
+     * Populates the bucket with the rows of a columnar layer that its filter selects, as
+     * {@link FillExtrusionBucket.populate} populates it with vector tile features.
+     */
+    populateRows(rows: ColumnarFeatureRows, options: PopulateParameters, canonical: CanonicalTileID): void {
+        this.features = [];
+        this.hasDependencies = hasPattern('fill-extrusion', this.layers, options);
+        const roundedCornerDistance = this.roundedCornerTileUnits(canonical);
+        const selection = rows.select(this.layers[0], this.zoom, canonical);
+
+        for (let i = 0; i < selection.length; i++) {
+            const index = selection.get(i);
+            const bucketFeature = rows.bucketFeature(index);
+            bucketFeature.geometry = roundPolygonCornersIfNeeded(bucketFeature.geometry, roundedCornerDistance);
+            this.populateFeature(bucketFeature, rows.row(index), options, canonical);
+        }
+    }
+
+    /**
+     * Populates the bucket with a feature its filter kept, and indexes the feature. A bucket that waits for images
+     * keeps the feature until they are loaded, and otherwise adds it to its arrays.
+     */
+    private populateFeature(bucketFeature: BucketFeature, feature: VectorTileFeatureLike, options: PopulateParameters, canonical: CanonicalTileID): void {
+        const {geometry, index, sourceLayerIndex} = bucketFeature;
+
+        if (this.hasDependencies) {
+            this.features.push(addPatternDependencies('fill-extrusion', this.layers, bucketFeature, {zoom: this.zoom}, options));
+        } else {
+            this.addFeature(bucketFeature, geometry, index, canonical, {}, options.subdivisionGranularity);
+        }
+
+        options.featureIndex.insert(feature, geometry, index, sourceLayerIndex, this.index, true);
+    }
+
+    /** The distance the corners of the layer are rounded by, in tile units, zero when they are not rounded. */
+    private roundedCornerTileUnits(canonical: CanonicalTileID): number {
+        const meters = this.layers[0].layout.get('fill-extrusion-rounded-corner-distance');
+        return meters > 0 ? getTileUnitsForMeters(meters, canonical) : 0;
     }
 
     addFeatures({options, canonical, patternPositions}: BucketDependencyParameters): void {

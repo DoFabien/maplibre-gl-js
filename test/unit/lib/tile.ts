@@ -24,7 +24,13 @@ export function loadVectorTile(name = 'mbsv5-6-18-23.vector.pbf'): VectorTile {
 export function getFeaturesFromLayer(sourceLayer: VectorTileLayerLike): IndexedFeature[] {
     const features = new Array<IndexedFeature>(sourceLayer.length);
     for (let i = 0; i < sourceLayer.length; i++) {
-        features[i] = {feature: sourceLayer.feature(i), index: i} as unknown as IndexedFeature;
+        const feature = sourceLayer.feature(i);
+        features[i] = {
+            feature,
+            id: feature.id,
+            index: i,
+            sourceLayerIndex: 0
+        };
     }
     return features;
 }

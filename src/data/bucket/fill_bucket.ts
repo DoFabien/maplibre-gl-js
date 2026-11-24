@@ -31,7 +31,8 @@ import type Point from '@mapbox/point-geometry';
 import type {FeatureStates} from '../../source/source_state.ts';
 import type {ImagePosition} from '../../render/image_atlas.ts';
 import type {SubdivisionGranularitySetting} from '../../render/subdivision_granularity_settings.ts';
-import type {VectorTileLayerLike} from '@maplibre/vt-pbf';
+import type {VectorTileFeatureLike, VectorTileLayerLike} from '@maplibre/vt-pbf';
+import type {ColumnarFeatureRows} from './columnar/feature_rows.ts';
 import type {GetImagesResponse} from '../../util/actor_messages.ts';
 import type {StyleImage} from '../../style/style_image.ts';
 
@@ -116,20 +117,43 @@ export class FillBucket implements Bucket {
         }
 
         for (const bucketFeature of bucketFeatures) {
-            const {geometry, index, sourceLayerIndex} = bucketFeature;
-
-            if (this.hasDependencies) {
-                const patternFeature = addPatternDependencies('fill', this.layers, bucketFeature, {zoom: this.zoom}, options);
-                // pattern features are added only once the pattern is loaded into the image atlas
-                // so are stored during populate until later updated with positions by tile worker in addFeatures
-                this.patternFeatures.push(patternFeature);
-            } else {
-                this.addFeature(bucketFeature, geometry, index, canonical, {}, options.subdivisionGranularity);
-            }
-
-            const feature = features[index].feature;
-            options.featureIndex.insert(feature, geometry, index, sourceLayerIndex, this.index);
+            this.populateFeature(bucketFeature, features[bucketFeature.index].feature, options, canonical);
         }
+    }
+
+    /**
+     * @internal
+     * Populates the bucket with the rows of a columnar layer that its filter selects, in the order of their sort
+     * key, as {@link FillBucket.populate} populates it with vector tile features.
+     */
+    populateRows(rows: ColumnarFeatureRows, options: PopulateParameters, canonical: CanonicalTileID): void {
+        this.hasDependencies = hasPattern('fill', this.layers, options);
+        const selection = rows.select(this.layers[0], this.zoom, canonical);
+        rows.sort(selection, this.layers[0].layout.get('fill-sort-key'), canonical, options.availableImages);
+
+        for (let i = 0; i < selection.length; i++) {
+            const index = selection.get(i);
+            this.populateFeature(rows.bucketFeature(index), rows.row(index), options, canonical);
+        }
+    }
+
+    /**
+     * Populates the bucket with a feature its filter kept, and indexes the feature. A bucket that waits for images
+     * keeps the feature until they are loaded, and otherwise adds it to its arrays.
+     */
+    private populateFeature(bucketFeature: BucketFeature, feature: VectorTileFeatureLike, options: PopulateParameters, canonical: CanonicalTileID): void {
+        const {geometry, index, sourceLayerIndex} = bucketFeature;
+
+        if (this.hasDependencies) {
+            const patternFeature = addPatternDependencies('fill', this.layers, bucketFeature, {zoom: this.zoom}, options);
+            // pattern features are added only once the pattern is loaded into the image atlas
+            // so are stored during populate until later updated with positions by tile worker in addFeatures
+            this.patternFeatures.push(patternFeature);
+        } else {
+            this.addFeature(bucketFeature, geometry, index, canonical, {}, options.subdivisionGranularity);
+        }
+
+        options.featureIndex.insert(feature, geometry, index, sourceLayerIndex, this.index);
     }
 
     update(states: FeatureStates, vtLayer: VectorTileLayerLike, imagePositions: {

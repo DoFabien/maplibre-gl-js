@@ -159,6 +159,14 @@ export abstract class StyleLayer extends Evented<ErrorEventType> {
         this._featureFilter = featureFilter(filter, `layers[${this.id}].filter`, this._globalState);
     }
 
+    /**
+     * @internal
+     * The global state of the style, which the filter and the expressions of the layer read.
+     */
+    getGlobalState(): Readonly<Record<string, unknown>> {
+        return this._globalState;
+    }
+
     getCrossfadeParameters(): CrossfadeParameters {
         return this._crossfadeParameters;
     }

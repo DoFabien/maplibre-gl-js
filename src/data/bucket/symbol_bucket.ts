@@ -57,6 +57,7 @@ import type {SizeData} from '../../symbol/symbol_size.ts';
 import type {FeatureStates} from '../../source/source_state.ts';
 import type {ImagePosition} from '../../render/image_atlas.ts';
 import type {VectorTileLayerLike} from '@maplibre/vt-pbf';
+import type {ColumnarFeatureRows} from './columnar/feature_rows.ts';
 
 export type SingleCollisionBox = {
     x1: number;
@@ -594,6 +595,21 @@ export class SymbolBucket implements Bucket {
                 return (a.sortKey as number) - (b.sortKey as number);
             });
         }
+    }
+
+    /**
+     * @internal
+     * Populates the bucket with the rows of a columnar layer that its filter selects, each read as a vector tile
+     * feature that {@link SymbolBucket.populate} lays out.
+     */
+    populateRows(rows: ColumnarFeatureRows, options: PopulateParameters, canonical: CanonicalTileID): void {
+        const selection = rows.select(this.layers[0], this.zoom, canonical);
+        const features: IndexedFeature[] = [];
+        for (let i = 0; i < selection.length; i++) {
+            const index = selection.get(i);
+            features.push({feature: rows.row(index), id: rows.id(index), index, sourceLayerIndex: rows.sourceLayerIndex});
+        }
+        this.populate(features, options, canonical);
     }
 
     update(states: FeatureStates, vtLayer: VectorTileLayerLike, imagePositions: {[_: string]: ImagePosition}): void {

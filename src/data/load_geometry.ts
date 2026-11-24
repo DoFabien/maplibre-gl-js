@@ -12,6 +12,10 @@ const BITS = 15;
 const MAX = Math.pow(2, BITS - 1) - 1;
 const MIN = -MAX - 1;
 
+/** The least and the greatest coordinate a loaded geometry holds, which coordinates beyond are clamped to. */
+export const MIN_LOADED_COORDINATE: number = MIN;
+export const MAX_LOADED_COORDINATE: number = MAX;
+
 /**
  * Loads a geometry from a VectorTileFeatureLike and scales it to the common extent
  * used internally.

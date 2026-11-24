@@ -1,4 +1,4 @@
-import {describe, test, expect, vi} from 'vitest';
+import {afterEach, describe, test, expect, vi} from 'vitest';
 import {WorkerTile} from '../source/worker_tile.ts';
 import {type Feature, GeoJSONWrapper, type VectorTileLike} from '@maplibre/vt-pbf';
 import {OverscaledTileID} from '../tile/tile_id.ts';
@@ -6,9 +6,18 @@ import {StyleLayerIndex} from '../style/style_layer_index.ts';
 import {MessageType} from '../util/actor_messages.ts';
 import {SubdivisionGranularitySetting} from '../render/subdivision_granularity_settings.ts';
 import {createFakeActor} from '../util/test/util.ts';
-import {Color} from '@maplibre/maplibre-gl-style-spec';
+import {Color, type LayerSpecification} from '@maplibre/maplibre-gl-style-spec';
+import {setMltDecoder} from './mlt/mlt_decoder.ts';
+import {createWasmMltDecoder} from '../util/test/wasm_mlt_decoder.ts';
+import {loadMltWasm} from '../util/test/mlt_wasm.ts';
+import {tileArrays} from '../util/test/bucket_arrays.ts';
+import {createGlyphActor} from '../util/test/glyph_actor.ts';
+import {loadMltTile} from '../util/test/mlt_columns.ts';
+import {createSyntheticMltTile, createSyntheticVectorTile, syntheticPointLayer} from '../util/test/mlt_synthetic.ts';
+import {loadVectorTile} from '../../test/unit/lib/tile.ts';
 
-import type {WorkerTileParameters} from './worker_source.ts';
+import type {IActor} from '../util/actor.ts';
+import type {TileEncoding, WorkerTileParameters, WorkerTileWithData} from './worker_source.ts';
 import type {EvaluationParameters} from '../style/evaluation_parameters.ts';
 import type {PossiblyEvaluated} from '../style/properties.ts';
 import type {CirclePaintProps, CirclePaintPropsPossiblyEvaluated} from '../style/style_layer/circle_style_layer_properties.g.ts';
@@ -43,7 +52,30 @@ function createLineWrapper() {
     } as any as Feature]);
 }
 
+/** Parses a tile for the layers of a style as a worker does, at the zoom of the tile. */
+function parseTile(data: VectorTileLike, encoding: TileEncoding, tileID: OverscaledTileID, layerIndex: StyleLayerIndex, actor: IActor = createGlyphActor()): Promise<WorkerTileWithData> {
+    const workerTile = new WorkerTile({tileID, uid: encoding, source: 'source', zoom: tileID.overscaledZ, tileSize: 512, pixelRatio: 1, encoding} as WorkerTileParameters);
+    return workerTile.parse(data, layerIndex, [], actor, SubdivisionGranularitySetting.noSubdivision);
+}
+
+/** Layers on an OpenMapTiles tile, whose string columns are dictionaries and FSST dictionaries. */
+function createOpenMapTilesLayerIndex(): StyleLayerIndex {
+    const layers: LayerSpecification[] = [
+        {id: 'landcover', type: 'fill', source: 'source', 'source-layer': 'landcover', paint: {'fill-color': ['match', ['get', 'class'], 'wood', '#006600', '#99cc66']}},
+        {id: 'water', type: 'fill', source: 'source', 'source-layer': 'water'},
+        {id: 'roads', type: 'line', source: 'source', 'source-layer': 'transportation', filter: ['in', ['get', 'class'], ['literal', ['primary', 'secondary', 'minor']]],
+            layout: {'line-sort-key': ['match', ['get', 'class'], 'primary', 3, 'secondary', 2, 1]},
+            paint: {'line-width': ['match', ['get', 'class'], 'primary', 6, 2]}},
+        {id: 'pois', type: 'circle', source: 'source', 'source-layer': 'poi', filter: ['<=', ['get', 'rank'], 5], paint: {'circle-radius': ['get', 'rank']}},
+    ];
+    return new StyleLayerIndex(layers);
+}
+
 describe('worker tile', () => {
+    afterEach(() => {
+        setMltDecoder(null);
+    });
+
     test('WorkerTile.parse', async () => {
         const originalWarn = console.warn;
         console.warn = vi.fn();
@@ -340,5 +372,136 @@ describe('worker tile', () => {
         const paint = layer.paint as PossiblyEvaluated<CirclePaintProps, CirclePaintPropsPossiblyEvaluated>;
         expect(paint.get('circle-color').evaluate({} as any, {})).toEqual(new Color(1, 0, 0, 1));
         expect(paint.get('circle-radius').evaluate({} as any, {})).toBe(15);
+    });
+
+    test('WorkerTile.parse builds the buckets and indexes the features of an MLT tile as of its vector tile, for filters on the columns and filters evaluated row by row', async () => {
+        const layerIndex = new StyleLayerIndex([
+            {id: 'landuse', type: 'fill', source: 'source', 'source-layer': 'landuse', filter: ['in', 'class', 'park', 'grass', 'wood'],
+                paint: {'fill-color': ['match', ['get', 'class'], 'park', '#00ff00', '#006600']}},
+            {id: 'water', type: 'fill', source: 'source', 'source-layer': 'water'},
+            {id: 'building', type: 'fill-extrusion', source: 'source', 'source-layer': 'building', paint: {'fill-extrusion-height': 10}},
+            {id: 'building-outline', type: 'line', source: 'source', 'source-layer': 'building'},
+            {id: 'roads', type: 'line', source: 'source', 'source-layer': 'road', filter: ['!=', ['get', 'class'], 'path'],
+                layout: {'line-join': 'round'},
+                paint: {
+                    'line-color': {property: 'class', type: 'categorical', stops: [['street', 'blue'], ['main', 'purple']]},
+                    'line-width': ['match', ['get', 'class'], ['main', 'street'], 4, 1],
+                }},
+            {id: 'tunnels', type: 'line', source: 'source', 'source-layer': 'tunnel', filter: ['>', ['length', ['to-string', ['get', 'class']]], 4]},
+            {id: 'pois', type: 'circle', source: 'source', 'source-layer': 'poi_label', filter: ['has', 'maki'],
+                paint: {'circle-radius': ['case', ['==', ['get', 'maki'], 'restaurant'], 4, 2]}},
+        ]);
+        const tileID = new OverscaledTileID(14, 0, 14, 8802, 5374);
+        const vectorTile = loadVectorTile('../../integration/assets/tiles/14-8802-5374.mvt');
+        const mltTile = loadMltTile('gl-js/14-8802-5374.mlt');
+
+        const expected = await parseTile(vectorTile, 'mvt', tileID, layerIndex);
+        const result = await parseTile(mltTile, 'mlt', tileID, layerIndex);
+
+        expect(expected.buckets.length).toBeGreaterThanOrEqual(4);
+        expect(tileArrays(result, mltTile)).toEqual(tileArrays(expected, vectorTile));
+    }, 30000);
+
+    test('WorkerTile.parse builds the buckets and indexes the features of an MLT tile whose strings are dictionaries as of its vector tile', async () => {
+        const layerIndex = createOpenMapTilesLayerIndex();
+        const tileID = new OverscaledTileID(14, 0, 14, 8299, 5635);
+        const vectorTile = loadVectorTile('../../integration/assets/tiles/omt/14/8299/5635.mvt');
+        const mltTile = loadMltTile('omt/14/8299/5635.mlt');
+
+        const expected = await parseTile(vectorTile, 'mvt', tileID, layerIndex);
+        const result = await parseTile(mltTile, 'mlt', tileID, layerIndex);
+
+        expect(expected.buckets.length).toBeGreaterThanOrEqual(4);
+        expect(tileArrays(result, mltTile)).toEqual(tileArrays(expected, vectorTile));
+    }, 30000);
+
+    test('WorkerTile.parse builds the buckets of an MLT tile read with the WebAssembly decoder as of its vector tile', async () => {
+        const layerIndex = createOpenMapTilesLayerIndex();
+        const tileID = new OverscaledTileID(14, 0, 14, 8299, 5635);
+        const vectorTile = loadVectorTile('../../integration/assets/tiles/omt/14/8299/5635.mvt');
+        const mltTile = loadMltTile('omt/14/8299/5635.mlt');
+        setMltDecoder(createWasmMltDecoder(await loadMltWasm()));
+
+        const expected = await parseTile(vectorTile, 'mvt', tileID, layerIndex);
+        const result = await parseTile(mltTile, 'mlt', tileID, layerIndex);
+
+        expect(tileArrays(result, mltTile)).toEqual(tileArrays(expected, vectorTile));
+    }, 30000);
+
+    test('WorkerTile.parse builds the symbol bucket of an MLT tile as of its vector tile, and asks for the same glyphs and images', async () => {
+        const layerIndex = new StyleLayerIndex([{
+            id: 'labels', type: 'symbol', source: 'source', 'source-layer': syntheticPointLayer,
+            filter: ['!=', ['get', 'category'], 'hidden'],
+            layout: {
+                'text-field': ['format', ['get', 'label'], {'font-scale': 1.2}, ' ', {}, ['get', 'category'], {}],
+                'text-size': 12,
+                'text-allow-overlap': true,
+                'icon-image': ['get', 'icon'],
+                'icon-allow-overlap': true,
+                'symbol-sort-key': ['get', 'sort'],
+            },
+            paint: {'text-color': ['case', ['==', ['get', 'category'], 'poi'], '#ff0000', '#0000ff']},
+        }]);
+        const tileID = new OverscaledTileID(1, 0, 1, 1, 1);
+        const vectorTile = createSyntheticVectorTile();
+        const mltTile = createSyntheticMltTile();
+        const vectorTileActor = createGlyphActor();
+        const mltActor = createGlyphActor();
+        const vectorTileRequests = vi.spyOn(vectorTileActor, 'sendAsync');
+        const mltRequests = vi.spyOn(mltActor, 'sendAsync');
+
+        const expected = await parseTile(vectorTile, 'mvt', tileID, layerIndex, vectorTileActor);
+        const result = await parseTile(mltTile, 'mlt', tileID, layerIndex, mltActor);
+
+        expect(expected.collisionBoxArray.length).toBeGreaterThan(0);
+        expect(tileArrays(result, mltTile)).toEqual(tileArrays(expected, vectorTile));
+        expect(mltRequests.mock.calls.map(([message]) => message.type)).toEqual([MessageType.getGlyphs, MessageType.getImages]);
+        expect(mltRequests.mock.calls.map(([message]) => message.data)).toEqual(vectorTileRequests.mock.calls.map(([message]) => message.data));
+    });
+
+    test('WorkerTile.parse reads the id of an MLT feature as of its vector tile under promoteId: its own in filters and layouts, the promoted one in paints', async () => {
+        const layerIndex = new StyleLayerIndex([
+            {id: 'labels', type: 'symbol', source: 'source', 'source-layer': syntheticPointLayer,
+                filter: ['==', ['id'], 31],
+                layout: {'text-field': ['to-string', ['id']], 'text-allow-overlap': true}},
+            {id: 'points', type: 'circle', source: 'source', 'source-layer': syntheticPointLayer,
+                filter: ['!=', ['id'], 34],
+                paint: {'circle-radius': ['id']}},
+        ]);
+        const tileID = new OverscaledTileID(1, 0, 1, 1, 1);
+        const vectorTile = createSyntheticVectorTile();
+        const mltTile = createSyntheticMltTile();
+        const params = {tileID, source: 'source', zoom: 1, tileSize: 512, pixelRatio: 1, promoteId: 'sort'};
+
+        const expected = await new WorkerTile({...params, uid: 'mvt', encoding: 'mvt'} as WorkerTileParameters)
+            .parse(vectorTile, layerIndex, [], createGlyphActor(), SubdivisionGranularitySetting.noSubdivision);
+        const result = await new WorkerTile({...params, uid: 'mlt', encoding: 'mlt'} as WorkerTileParameters)
+            .parse(mltTile, layerIndex, [], createGlyphActor(), SubdivisionGranularitySetting.noSubdivision);
+
+        expect(expected.collisionBoxArray.length).toBeGreaterThan(0);
+        expect(tileArrays(result, mltTile)).toEqual(tileArrays(expected, vectorTile));
+    });
+
+    test('WorkerTile.parse names in the feature index of an MLT tile the layers it parsed, and leaves those of a vector tile to its raw data', async () => {
+        const layerIndex = new StyleLayerIndex([{id: 'points', type: 'circle', source: 'source', 'source-layer': syntheticPointLayer}]);
+        const tileID = new OverscaledTileID(1, 0, 1, 1, 1);
+        const mltTile = createSyntheticMltTile();
+
+        const fromMlt = await parseTile(mltTile, 'mlt', tileID, layerIndex);
+        const fromVectorTile = await parseTile(createSyntheticVectorTile(), 'mvt', tileID, layerIndex);
+
+        expect(fromMlt.featureIndex.sourceLayerNames).toEqual(Object.keys(mltTile.layers).sort());
+        expect(fromVectorTile.featureIndex.sourceLayerNames).toBeUndefined();
+    });
+
+    test('WorkerTile.parse populates the buckets of an MLT tile from its columns, without reading its features', async () => {
+        const layerIndex = new StyleLayerIndex([{id: 'points', type: 'circle', source: 'source', 'source-layer': syntheticPointLayer}]);
+        const mltTile = createSyntheticMltTile();
+        const feature = vi.spyOn(mltTile.layers[syntheticPointLayer], 'feature');
+
+        const result = await parseTile(mltTile, 'mlt', new OverscaledTileID(1, 0, 1, 1, 1), layerIndex);
+
+        expect(result.buckets).toHaveLength(1);
+        expect(feature).not.toHaveBeenCalled();
     });
 });

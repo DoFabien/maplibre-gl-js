@@ -1,9 +1,11 @@
 import Point from '@mapbox/point-geometry';
 import {encodeTile, type EncodeOptions, type Layer} from '@maplibre/mlt';
 import {getColumnarLayer, MLTVectorTile} from '../../source/vector_tile_mlt.ts';
+import {ColumnarFeatureRows} from '../../data/bucket/columnar/feature_rows.ts';
 
 import type {ColumnarLayer} from '../../data/columnar/columnar_layer.ts';
-import type {IndexedFeature} from '../../data/bucket.ts';
+import type {Bucket, IndexedFeature, PopulateParameters} from '../../data/bucket.ts';
+import type {CanonicalTileID} from '../../tile/tile_id.ts';
 import type {VectorTileLayerLike, VectorTileLike} from '@maplibre/vt-pbf';
 
 export const syntheticLineLayer = 'synthetic_lines';
@@ -285,4 +287,9 @@ export function createSyntheticVectorTilePointFeatures(features: SyntheticPointF
         index,
         sourceLayerIndex: 0
     }));
+}
+
+/** Populates a bucket with the rows of a layer, as a worker tile does for each bucket of a columnar source layer. */
+export function populateBucketRows(bucket: Bucket, layer: ColumnarLayer, options: PopulateParameters, canonical: CanonicalTileID): void {
+    bucket.populateRows(new ColumnarFeatureRows(layer, 0, options), options, canonical);
 }

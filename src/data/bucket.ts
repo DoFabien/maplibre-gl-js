@@ -14,6 +14,7 @@ import type {VectorTileFeatureLike, VectorTileLayerLike} from '@maplibre/vt-pbf'
 import type {GetImagesResponse} from '../util/actor_messages.ts';
 import type {GlyphPositions} from '../render/glyph_atlas.ts';
 import type {GlyphMap} from '../style/style_glyph.ts';
+import type {ColumnarFeatureRows} from './bucket/columnar/feature_rows.ts';
 
 export type BucketParameters<Layer extends TypedStyleLayer> = {
     index: number;
@@ -119,6 +120,12 @@ export interface Bucket {
     readonly stateDependentLayers: any[];
     readonly stateDependentLayerIds: string[];
     populate(features: IndexedFeature[], options: PopulateParameters, canonical: CanonicalTileID): void;
+    /**
+     * @internal
+     * Populates the bucket with the rows of a columnar layer that its filter selects, as `populate` populates it
+     * with the features of a vector tile layer.
+     */
+    populateRows(rows: ColumnarFeatureRows, options: PopulateParameters, canonical: CanonicalTileID): void;
     addFeatures(parameters: BucketDependencyParameters): void;
     update(states: FeatureStates, vtLayer: VectorTileLayerLike, imagePositions: {[_: string]: ImagePosition}, dashPositions: Record<string, DashEntry>): void;
     isEmpty(): boolean;
