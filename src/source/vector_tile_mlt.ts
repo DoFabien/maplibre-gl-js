@@ -97,12 +97,25 @@ export class MLTVectorTile implements VectorTileLike {
     }
 
     /**
-     * The tile to parse for a style: this tile when its layers are decoded already, and otherwise the same tile
-     * decoded with only what `options` lists. A decoded tile holds the layers and the properties it was decoded for
-     * and no other, so a tile is decoded again for each style it is parsed for.
+     * The tile to parse for a style: this tile when its layers are at hand as columns already, see
+     * {@link MLTVectorTile.withColumns}, and otherwise the same tile decoded with only what `options` lists. A
+     * decoded tile holds the layers and the properties it was decoded for and no other, so a tile is decoded again
+     * for each style it is parsed for.
      */
     decodedFor(options: () => MltDecodeOptions): MLTVectorTile {
         return this.decodedLayers ? this : new MLTVectorTile(this.buffer, options());
+    }
+
+    /**
+     * An MLT tile whose layers are at hand as columns already, as those of a tile sliced on its columns, together
+     * with the bytes they are encoded to. The tile reads the given columns and decodes nothing; the bytes are what
+     * {@link undecoded} keeps.
+     */
+    static withColumns(buffer: ArrayBuffer, layers: readonly ColumnarLayer[]): MLTVectorTile {
+        const tile = new MLTVectorTile(buffer);
+        tile.decodedLayers = {};
+        for (const layer of layers) tile.decodedLayers[layer.name] = new MLTVectorTileLayer(layer);
+        return tile;
     }
 
     /** The same tile with nothing decoded, which holds only its bytes until its layers are read. */

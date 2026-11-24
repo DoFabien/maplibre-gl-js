@@ -117,6 +117,11 @@ export function partGeometryType(type: number): number {
     return type % MULTI_PART_TYPE_OFFSET;
 }
 
+/** The geometry type of several parts of a type: a multi point for points, and so on. */
+export function multiPartGeometryType(type: number): number {
+    return partGeometryType(type) + MULTI_PART_TYPE_OFFSET;
+}
+
 /** The type of the feature at `row` as vector tiles name it: 1 for points, 2 for lines and 3 for polygons. */
 export function vectorTileFeatureType(layer: ColumnarLayer, row: number): 1 | 2 | 3 {
     return (partGeometryType(layer.geometry.types[row]) + 1) as 1 | 2 | 3;

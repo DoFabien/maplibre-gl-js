@@ -7,8 +7,9 @@ import {WorkerTileState} from './worker_tile_state.ts';
 import {BoundedLRUCache} from '../tile/tile_cache.ts';
 import {ensureError} from '../util/util.ts';
 import {RequestPerformance} from '../util/request_performance.ts';
-import {VectorTileOverzoomed, sliceVectorTileLayer} from './vector_tile_overzoomed.ts';
-import {MLTVectorTile} from './vector_tile_mlt.ts';
+import {VectorTileOverzoomed, sliceColumnarLayer, sliceVectorTileLayer} from './vector_tile_overzoomed.ts';
+import {encodeColumnarLayers} from './mlt/encode_columns.ts';
+import {MLTVectorTile, getColumnarLayer} from './vector_tile_mlt.ts';
 import {collectLayerPropertyDependencies} from '../data/columnar/property_dependencies.ts';
 
 import type {MltDecodeOptions} from './mlt/mlt_decoder.ts';
@@ -154,8 +155,8 @@ export class VectorTileWorkerSource implements WorkerSource {
         // we no longer need to store it in the worker or transfer additional copies of it.
         if (parseState) {
             const {rawData, cacheControl, resourceTiming} = parseState;
-            // Overzoomed tiles are always re-encoded to MVT protobuf by _getOverzoomTile
-            const encoding = params.overzoomParameters ? 'mvt' : params.encoding;
+            // _getOverzoomTile re-encodes an overzoomed MLT tile as MLT, and any other as MVT
+            const encoding = params.overzoomParameters && params.encoding !== 'mlt' ? 'mvt' : params.encoding;
             // Return a copy of rawData to the main thread to avoid clearing the worker's buffer
             result = {rawTileData: rawData.slice(0), encoding, ...result, ...cacheControl, ...resourceTiming};
             this.tileState.removeParsing(workerTile.uid);
@@ -192,7 +193,10 @@ export class VectorTileWorkerSource implements WorkerSource {
     }
 
     /**
-     * If we are seeking a tile deeper than the source's max available canonical tile, get the overzoomed tile
+     * If we are seeking a tile deeper than the source's max available canonical tile, get the overzoomed tile.
+     * An MLT tile is sliced on its columns, parsed on the sliced columns and encoded as MLT for the main thread;
+     * any other tile is sliced feature by feature and encoded as MVT. The cache keeps the encoded bytes, which a
+     * later load decodes again.
      * @param params - the worker tile parameters
      * @param maxZoomVectorTile - the original vector tile at the source's max available canonical zoom
      * @returns the overzoomed tile and its raw data
@@ -206,6 +210,15 @@ export class VectorTileWorkerSource implements WorkerSource {
 
         if (cachedOverzoomTile) {
             return cachedOverzoomTile;
+        }
+
+        if (maxZoomVectorTile instanceof MLTVectorTile) {
+            const layers = Object.values(maxZoomVectorTile.layers)
+                .map(sourceLayer => sliceColumnarLayer(getColumnarLayer(sourceLayer), maxZoomTileID, tileID.canonical))
+                .filter(layer => layer.featureCount > 0);
+            const rawData = encodeColumnarLayers(layers);
+            this.overzoomedTileResultCache.set(cacheKey, {vectorTile: new MLTVectorTile(rawData), rawData});
+            return {vectorTile: MLTVectorTile.withColumns(rawData, layers), rawData};
         }
 
         const overzoomedVectorTile = new VectorTileOverzoomed();

@@ -11,9 +11,11 @@ import {ABORT_ERROR} from '../util/abort_error.ts';
 import {SubdivisionGranularitySetting} from '../render/subdivision_granularity_settings.ts';
 import {OverscaledTileID, CanonicalTileID} from '../tile/tile_id.ts';
 import {VectorTile} from '@mapbox/vector-tile';
+import {MLTVectorTile} from './vector_tile_mlt.ts';
+import {bucketArrays, tileArrays} from '../util/test/bucket_arrays.ts';
 import {encodeMltBuffer} from '../util/test/mlt_synthetic.ts';
 
-import type {TileParameters, WorkerTileParameters, WorkerTileWithData} from './worker_source.ts';
+import type {TileEncoding, TileParameters, WorkerTileParameters, WorkerTileWithData} from './worker_source.ts';
 import type {IActor} from '../util/actor.ts';
 import type {LayerSpecification, PromoteIdSpecification} from '@maplibre/maplibre-gl-style-spec';
 
@@ -267,7 +269,7 @@ describe('vector tile worker source', () => {
         await expect(loadPromise).resolves.toBeTruthy();
     });
 
-    test('VectorTileWorkerSource slices an overzoomed tile from the source maxzoom tile and encodes it as MVT', async () => {
+    test('VectorTileWorkerSource hands over an overzoomed MLT tile as MLT bytes sliced from the source maxzoom tile, the same on every load', async () => {
         const rawTileData = readTileFixture('../../integration/assets/tiles/mlt/5/17/10.mlt');
         server.respondWith('http://localhost:2900/5/17/10.mlt', request => {
             request.respond(200, {'Content-Type': 'application/vnd.maplibre-tile'}, rawTileData as any);
@@ -280,10 +282,8 @@ describe('vector tile worker source', () => {
             type: 'line'
         }]);
         const source = new VectorTileWorkerSource(actor, layerIndex, []);
-
-        const result = await source.loadTile({
+        const params = {
             source: 'source',
-            uid: 0,
             tileID: new OverscaledTileID(7, 0, 7, 69, 41),
             request: {url: 'http://localhost:2900/7/69/41.mlt'},
             subdivisionGranularity: SubdivisionGranularitySetting.noSubdivision,
@@ -292,11 +292,50 @@ describe('vector tile worker source', () => {
                 maxZoomTileID: new CanonicalTileID(5, 17, 10),
                 overzoomRequest: {url: 'http://localhost:2900/5/17/10.mlt'}
             }
-        } as WorkerTileParameters) as WorkerTileWithData;
+        } as WorkerTileParameters;
 
-        expect(server.requests.map(request => request.url)).toEqual(['http://localhost:2900/5/17/10.mlt']);
-        expect(result.encoding).toBe('mvt');
-        expect(new VectorTile(new PbfReader(result.rawTileData)).layers.boundary.length).toBeGreaterThan(0);
+        const result = await source.loadTile({...params, uid: 0}) as WorkerTileWithData;
+        const cached = await source.loadTile({...params, uid: 1}) as WorkerTileWithData;
+
+        expect(server.requests.map(request => request.url)).toEqual(['http://localhost:2900/5/17/10.mlt', 'http://localhost:2900/5/17/10.mlt']);
+        expect(result.encoding).toBe('mlt');
+        expect(new MLTVectorTile(result.rawTileData).layers.boundary.length).toBeGreaterThan(0);
+        expect(cached.rawTileData).toEqual(result.rawTileData);
+        expect(cached.buckets.map(bucketArrays)).toEqual(result.buckets.map(bucketArrays));
+    });
+
+    test('VectorTileWorkerSource builds the buckets of an overzoomed MLT tile and indexes its features as of its vector tile', async () => {
+        const tiles = {
+            mvt: readTileFixture('../../integration/assets/tiles/omt/14/8299/5635.mvt'),
+            mlt: readTileFixture('../../integration/assets/tiles/mlt/omt/14/8299/5635.mlt'),
+        };
+        server.respondWith(request => {
+            request.respond(200, {'Content-Type': 'application/octet-stream'}, tiles[request.url.endsWith('.mlt') ? 'mlt' : 'mvt'] as any);
+        });
+        server.autoRespond = true;
+        const layerIndex = new StyleLayerIndex([
+            {id: 'buildings', source: 'source', 'source-layer': 'building', type: 'fill'},
+            {id: 'roads', source: 'source', 'source-layer': 'transportation', type: 'line', filter: ['!=', 'class', 'path'], paint: {'line-width': ['match', ['get', 'class'], 'motorway', 4, 1]}},
+            {id: 'pois', source: 'source', 'source-layer': 'poi', type: 'circle', paint: {'circle-radius': ['get', 'rank']}},
+        ]);
+        const source = new VectorTileWorkerSource(actor, layerIndex, []);
+        const overzoomed: Partial<Record<TileEncoding, Record<string, unknown>>> = {};
+
+        for (const encoding of ['mvt', 'mlt'] as const) {
+            const url = `http://localhost:2900/14/8299/5635.${encoding}`;
+            const result = await source.loadTile({
+                source: 'source', uid: encoding, encoding, zoom: 16, tileSize: 512, pixelRatio: 1,
+                tileID: new OverscaledTileID(16, 0, 16, 8299 * 4 + 1, 5635 * 4 + 2),
+                request: {url},
+                subdivisionGranularity: SubdivisionGranularitySetting.noSubdivision,
+                overzoomParameters: {maxZoomTileID: new CanonicalTileID(14, 8299, 5635), overzoomRequest: {url}},
+            } as WorkerTileParameters) as WorkerTileWithData;
+            const data = encoding === 'mlt' ? new MLTVectorTile(result.rawTileData) : new VectorTile(new PbfReader(result.rawTileData));
+            overzoomed[encoding] = tileArrays(result, data);
+        }
+
+        expect(Object.keys(overzoomed.mlt)).toEqual(expect.arrayContaining(['buildings', 'roads', 'pois']));
+        expect(overzoomed.mlt).toEqual(overzoomed.mvt);
     });
 
     test('VectorTileWorkerSource hands over an overzoomed MLT tile with the properties the style does not read', async () => {
@@ -321,7 +360,7 @@ describe('vector tile worker source', () => {
         const result = await loadPromise as WorkerTileWithData;
 
         expect(server.requests.map(request => request.url)).toEqual(['http://localhost:2900/14/0/0.mlt']);
-        expect(new VectorTile(new PbfReader(result.rawTileData)).layers.roads.feature(0).properties).toEqual({width: 2, 'public-only': 73});
+        expect(new MLTVectorTile(result.rawTileData).layers.roads.feature(0).properties).toEqual({width: 2, 'public-only': 73});
     });
 
     test('VectorTileWorkerSource.reloadTile decodes an MLT tile again for the layers and the properties a changed style reads', async () => {

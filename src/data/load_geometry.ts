@@ -17,6 +17,15 @@ export const MIN_LOADED_COORDINATE: number = MIN;
 export const MAX_LOADED_COORDINATE: number = MAX;
 
 /**
+ * A coordinate of a feature scaled to the common extent as {@link loadGeometry} scales it: rounded, since
+ * mapbox-gl-native represents points with integers and rendering must not differ, then clamped to the range a
+ * coordinate is stored in.
+ */
+export function scaleCoordinate(value: number, scale: number): number {
+    return clamp(Math.round(value * scale), MIN, MAX);
+}
+
+/**
  * Loads a geometry from a VectorTileFeatureLike and scales it to the common extent
  * used internally.
  * @param feature - the vector tile feature to load
