@@ -2,7 +2,7 @@ import {describe, beforeEach, afterEach, test, expect, vi} from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import {PbfReader} from 'pbf';
-import {VectorTileWorkerSource} from '../source/vector_tile_worker_source.ts';
+import {createMltDecodeOptions, VectorTileWorkerSource} from '../source/vector_tile_worker_source.ts';
 import {StyleLayerIndex} from '../style/style_layer_index.ts';
 import {fakeServer, type FakeServer} from 'nise';
 import {WorkerTile} from './worker_tile.ts';
@@ -11,9 +11,11 @@ import {ABORT_ERROR} from '../util/abort_error.ts';
 import {SubdivisionGranularitySetting} from '../render/subdivision_granularity_settings.ts';
 import {OverscaledTileID, CanonicalTileID} from '../tile/tile_id.ts';
 import {VectorTile} from '@mapbox/vector-tile';
+import {encodeMltBuffer} from '../util/test/mlt_synthetic.ts';
 
 import type {TileParameters, WorkerTileParameters, WorkerTileWithData} from './worker_source.ts';
 import type {IActor} from '../util/actor.ts';
+import type {LayerSpecification, PromoteIdSpecification} from '@maplibre/maplibre-gl-style-spec';
 
 /** Reads a tile fixture into an `ArrayBuffer` of the test's realm, which the fake server accepts as a response body. */
 function readTileFixture(file: string): ArrayBuffer {
@@ -297,6 +299,93 @@ describe('vector tile worker source', () => {
         expect(new VectorTile(new PbfReader(result.rawTileData)).layers.boundary.length).toBeGreaterThan(0);
     });
 
+    test('VectorTileWorkerSource hands over an overzoomed MLT tile with the properties the style does not read', async () => {
+        const rawTileData = encodeMltBuffer([{name: 'roads', features: [{
+            id: 42, geometry: {type: 'LineString', coordinates: [[1800, 10], [2300, 10]]}, properties: {width: 2, 'public-only': 73},
+        }]}]);
+        const source = new VectorTileWorkerSource(actor, new StyleLayerIndex([{
+            id: 'line', source: 'source', 'source-layer': 'roads', type: 'line', paint: {'line-width': ['get', 'width']}
+        }]), []);
+        server.respondWith(request => {
+            request.respond(200, {'Content-Type': 'application/vnd.maplibre-tile'}, rawTileData as any);
+        });
+
+        const loadPromise = source.loadTile({
+            uid: 'overzoomed', source: 'source', encoding: 'mlt', zoom: 15, tileSize: 512, pixelRatio: 1,
+            tileID: new OverscaledTileID(15, 0, 15, 0, 0),
+            subdivisionGranularity: SubdivisionGranularitySetting.noSubdivision,
+            request: {url: 'http://localhost:2900/15/0/0.mlt'},
+            overzoomParameters: {maxZoomTileID: new CanonicalTileID(14, 0, 0), overzoomRequest: {url: 'http://localhost:2900/14/0/0.mlt'}},
+        } as WorkerTileParameters);
+        server.respond();
+        const result = await loadPromise as WorkerTileWithData;
+
+        expect(server.requests.map(request => request.url)).toEqual(['http://localhost:2900/14/0/0.mlt']);
+        expect(new VectorTile(new PbfReader(result.rawTileData)).layers.roads.feature(0).properties).toEqual({width: 2, 'public-only': 73});
+    });
+
+    test('VectorTileWorkerSource.reloadTile decodes an MLT tile again for the layers and the properties a changed style reads', async () => {
+        const rawTileData = encodeMltBuffer([
+            {name: 'roads', features: [{id: 1, geometry: {type: 'LineString', coordinates: [[0, 0], [100, 100]]}, properties: {class: 'street', kind: 'bridge'}}]},
+            {name: 'water', features: [{id: 2, geometry: {type: 'Polygon', coordinates: [[[0, 0], [100, 0], [100, 100]]]}, properties: {}}]},
+        ]);
+        const layerIndex = new StyleLayerIndex([
+            {id: 'roads', source: 'source', 'source-layer': 'roads', type: 'line', filter: ['==', ['get', 'class'], 'street']},
+        ]);
+        const source = new VectorTileWorkerSource(actor, layerIndex, []);
+        server.respondWith(request => {
+            request.respond(200, {'Content-Type': 'application/vnd.maplibre-tile'}, rawTileData as any);
+        });
+        const params = {
+            uid: 'tile', source: 'source', encoding: 'mlt', zoom: 2, tileSize: 512, pixelRatio: 1,
+            tileID: new OverscaledTileID(2, 0, 2, 1, 1),
+            subdivisionGranularity: SubdivisionGranularitySetting.noSubdivision,
+            request: {url: 'http://localhost:2900/2/1/1.mlt'},
+        } as WorkerTileParameters;
+        const loadPromise = source.loadTile(params);
+        server.respond();
+        await loadPromise;
+
+        layerIndex.replace([
+            {id: 'roads', source: 'source', 'source-layer': 'roads', type: 'line', filter: ['==', ['get', 'kind'], 'bridge']},
+            {id: 'water', source: 'source', 'source-layer': 'water', type: 'fill'},
+        ]);
+        const reloaded = await source.reloadTile(params) as WorkerTileWithData;
+
+        expect(server.requests).toHaveLength(1);
+        expect(reloaded.buckets.map(bucket => bucket.layerIds)).toEqual([['roads'], ['water']]);
+    });
+
+    test('VectorTileWorkerSource.reloadTile decodes an MLT tile again for a changed style after its parse failed', async () => {
+        const rawTileData = encodeMltBuffer([
+            {name: 'labels', features: [{id: 1, geometry: {type: 'Point', coordinates: [100, 100]}, properties: {}}]},
+            {name: 'roads', features: [{id: 2, geometry: {type: 'LineString', coordinates: [[0, 0], [100, 100]]}, properties: {}}]},
+        ]);
+        const layerIndex = new StyleLayerIndex([
+            {id: 'labels', source: 'source', 'source-layer': 'labels', type: 'symbol', layout: {'text-font': ['StandardFont-Bold'], 'text-field': 'X'}},
+        ]);
+        const failingActor = {sendAsync: vi.fn().mockRejectedValue(new Error('glyphs failed to load'))} as unknown as IActor;
+        const source = new VectorTileWorkerSource(failingActor, layerIndex, []);
+        server.respondWith(request => {
+            request.respond(200, {'Content-Type': 'application/vnd.maplibre-tile'}, rawTileData as any);
+        });
+        const params = {
+            uid: 'tile', source: 'source', encoding: 'mlt', zoom: 2, tileSize: 512, pixelRatio: 1,
+            tileID: new OverscaledTileID(2, 0, 2, 1, 1),
+            subdivisionGranularity: SubdivisionGranularitySetting.noSubdivision,
+            request: {url: 'http://localhost:2900/2/1/1.mlt'},
+        } as WorkerTileParameters;
+        const loadPromise = source.loadTile(params);
+        server.respond();
+        await expect(loadPromise).rejects.toThrow('glyphs failed to load');
+
+        layerIndex.replace([{id: 'roads', source: 'source', 'source-layer': 'roads', type: 'line'}]);
+        const reloaded = await source.reloadTile(params) as WorkerTileWithData;
+
+        expect(server.requests).toHaveLength(1);
+        expect(reloaded.buckets.map(bucket => bucket.layerIds)).toEqual([['roads']]);
+    });
+
     test('VectorTileWorkerSource.reloadTile of an overzoomed tile draws a source layer added after it loaded, without a new request', async () => {
         const rawTileData = new Uint8Array(fs.readFileSync(path.join(__dirname, '/../../test/unit/assets/mbsv5-6-18-23.vector.pbf'))).buffer;
         const layerIndex = new StyleLayerIndex([{id: 'borders', type: 'line', source: 'source', 'source-layer': 'admin'}]);
@@ -359,6 +448,24 @@ describe('vector tile worker source', () => {
         server.respond();
 
         await expect(loadTilePromise).rejects.toThrow(/Unable to parse the tile at/);
+    });
+
+    test('VectorTileWorkerSource.returns a good error message when failing to decode an MLT tile', async () => {
+        const source = new VectorTileWorkerSource(actor, new StyleLayerIndex(), []);
+        server.respondWith(request => {
+            request.respond(200, {'Content-Type': 'application/vnd.maplibre-vector-tile'}, 'something...');
+        });
+
+        const loadTilePromise = source.loadTile({
+            source: 'source',
+            uid: 0,
+            tileID: new OverscaledTileID(0, 0, 0, 0, 0),
+            request: {url: 'http://localhost:2900/faketile.mlt'},
+            encoding: 'mlt'
+        } as WorkerTileParameters);
+        server.respond();
+
+        await expect(loadTilePromise).rejects.toThrow('Unable to parse the tile at http://localhost:2900/faketile.mlt');
     });
 
     test('VectorTileWorkerSource.returns a good error message when failing to parse a gzipped tile', async () => {
@@ -489,5 +596,39 @@ describe('vector tile worker source', () => {
 
         expect(res).toBeDefined();
         expect(res.etagUnmodified).toBeUndefined();
+    });
+});
+
+describe('createMltDecodeOptions', () => {
+    test('lists the source layers the style layers of the source read, and the properties their filters, layouts, paints and promoteId read', () => {
+        const layers: LayerSpecification[] = [
+            {
+                id: 'roads', source: 'source', 'source-layer': 'road', type: 'line',
+                filter: ['==', ['get', 'class'], 'street'],
+                paint: {
+                    'line-color': {property: 'surface', type: 'categorical', stops: [['paved', 'red']]},
+                    'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#000000', 1, '#ffffff'],
+                },
+            },
+            {
+                id: 'pois', source: 'source', 'source-layer': 'poi', type: 'symbol',
+                filter: ['all', ['==', 'maki', 'restaurant'], ['any', ['has', 'name'], ['==', '$type', 'Point']]],
+                layout: {'text-field': ['get', 'name']},
+            },
+            {
+                id: 'labels', source: 'source', 'source-layer': 'label', type: 'symbol',
+                layout: {'text-field': ['get', ['concat', 'name_', 'en']]},
+            },
+            {id: 'other', source: 'other-source', 'source-layer': 'other', type: 'fill'},
+        ];
+
+        const promoteId: PromoteIdSpecification = {road: 'fid'};
+
+        const options = createMltDecodeOptions({source: 'source', promoteId} as WorkerTileParameters, new StyleLayerIndex(layers));
+
+        expect([...options.layerNames].sort()).toEqual(['label', 'poi', 'road']);
+        expect([...options.propertyNamesByLayer.get('road')].sort()).toEqual(['class', 'cluster', 'cluster_id', 'fid', 'geojsonvt_clip_end', 'geojsonvt_clip_start', 'surface']);
+        expect([...options.propertyNamesByLayer.get('poi')].sort()).toEqual(['cluster', 'cluster_id', 'maki', 'name']);
+        expect(options.propertyNamesByLayer.has('label')).toBe(false);
     });
 });

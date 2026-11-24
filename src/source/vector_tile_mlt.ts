@@ -1,78 +1,112 @@
-import Point from '@mapbox/point-geometry';
-import {type FeatureTable, decodeTile, type Feature as MLTFeature, GEOMETRY_TYPE} from '@maplibre/mlt';
+import {decodeMlt, type MltDecodeOptions} from './mlt/mlt_decoder.ts';
+import {loadRowGeometry} from '../data/columnar/row_geometry.ts';
+import {rowProperties, propertyColumns} from '../data/columnar/row_properties.ts';
+import {featureId, vectorTileFeatureType, type ColumnarColumn, type ColumnarLayer} from '../data/columnar/columnar_layer.ts';
 
 import type {VectorTileFeatureLike, VectorTileLayerLike, VectorTileLike} from '@maplibre/vt-pbf';
+import type Point from '@mapbox/point-geometry';
 
+/** A row of a columnar layer as a vector tile feature, for the public APIs that hand out feature objects. */
 class MLTVectorTileFeature implements VectorTileFeatureLike {
-    _featureData: MLTFeature;
-    properties: {[_: string]: any};
     type: VectorTileFeatureLike['type'];
     extent: VectorTileFeatureLike['extent'];
     id: VectorTileFeatureLike['id'];
+    private materializedProperties?: Record<string, any>;
 
-    constructor(feature: MLTFeature, extent: number) {
-        this._featureData = feature;
-        this.properties = this._featureData.properties || {};
-        switch (this._featureData.geometry?.type) {
-            case GEOMETRY_TYPE.POINT:
-            case GEOMETRY_TYPE.MULTIPOINT:
-                this.type = 1;
-                break;
-            case GEOMETRY_TYPE.LINESTRING:
-            case GEOMETRY_TYPE.MULTILINESTRING:
-                this.type = 2;
-                break;
-            case GEOMETRY_TYPE.POLYGON:
-            case GEOMETRY_TYPE.MULTIPOLYGON:
-                this.type = 3;
-                break;
-            default:
-                this.type = 0;
-        };
-        this.extent = extent;
-        this.id = Number(this._featureData.id);
+    constructor(
+        readonly layer: MLTVectorTileLayer,
+        readonly featureIndex: number,
+    ) {
+        const columns = layer.columns;
+        this.type = vectorTileFeatureType(columns, featureIndex);
+        this.extent = columns.extent;
+        this.id = featureId(columns, featureIndex);
+    }
+
+    get properties(): Record<string, any> {
+        return this.materializedProperties ||= rowProperties(this.layer.getPropertyColumns(), this.featureIndex);
     }
 
     loadGeometry(): Point[][] {
-        const points: Point[][] = [];
-        for (const ring of this._featureData.geometry.coordinates) {
-            const pointRing: Point[] = [];
-            for (const coord of ring) {
-                pointRing.push(new Point(coord.x, coord.y));
-            }
-            points.push(pointRing);
-        }
-        return points;
+        return loadRowGeometry(this.layer.columns, this.featureIndex);
     }
 }
 
+/** A columnar layer as a vector tile layer. Worker rendering reads {@link MLTVectorTileLayer.columns} directly. */
 class MLTVectorTileLayer implements VectorTileLayerLike {
-    featureTable: FeatureTable;
-    name: string;
-    length: number;
-    version: number;
-    extent: number;
-    features: MLTFeature[] = [];
-    
-    constructor(featureTable: FeatureTable) {
-        this.featureTable = featureTable;
-        this.name = featureTable.name;
-        this.extent = featureTable.extent;
-        this.version = 2;
-        this.features = featureTable.getFeatures();
-        this.length = this.features.length;
+    readonly name: string;
+    readonly version = 2;
+    private propertyColumns?: readonly ColumnarColumn[];
+
+    constructor(readonly columns: ColumnarLayer) {
+        this.name = columns.name;
+    }
+
+    get extent(): number {
+        return this.columns.extent;
+    }
+
+    get length(): number {
+        return this.columns.featureCount;
     }
 
     feature(i: number): VectorTileFeatureLike {
-        return new MLTVectorTileFeature(this.features[i], this.extent);
+        if (i < 0 || i >= this.length) throw new Error('feature index out of bounds');
+        return new MLTVectorTileFeature(this, i);
+    }
+
+    getPropertyColumns(): readonly ColumnarColumn[] {
+        return this.propertyColumns ||= propertyColumns(this.columns);
     }
 }
 
-export class MLTVectorTile implements VectorTileLike {
-    layers: Record<string, VectorTileLayerLike> = {};
+/** The columns of a layer of an MLT tile, undefined for a layer of any other tile. */
+export function getColumnarLayer(layer: VectorTileLayerLike): ColumnarLayer | undefined {
+    return layer instanceof MLTVectorTileLayer ? layer.columns : undefined;
+}
 
-    constructor(buffer: ArrayBuffer) {
-        const features = decodeTile(new Uint8Array(buffer));
-        this.layers = features.reduce((acc, f) => ({...acc, [f.name]: new MLTVectorTileLayer(f)}), {});
+/**
+ * An MLT tile as a vector tile, decoded by the decoder of the current thread when its layers are first read. Until
+ * then it holds only its bytes.
+ */
+export class MLTVectorTile implements VectorTileLike {
+    private decodedLayers?: Record<string, VectorTileLayerLike>;
+
+    constructor(private readonly buffer: ArrayBuffer, private readonly options?: MltDecodeOptions) {}
+
+    get layers(): Record<string, VectorTileLayerLike> {
+        return this.decodedLayers ??= this.decodeLayers();
+    }
+
+    private decodeLayers(): Record<string, VectorTileLayerLike> {
+        const layers: Record<string, VectorTileLayerLike> = {};
+        for (const layer of decodeMlt(new Uint8Array(this.buffer), this.options)) {
+            layers[layer.name] = new MLTVectorTileLayer(layer);
+        }
+        return layers;
+    }
+
+    /**
+     * An MLT tile decoded at once rather than when its layers are first read, so that bytes the decoder cannot
+     * read fail where the tile is loaded.
+     */
+    static decoded(buffer: ArrayBuffer, options?: MltDecodeOptions): MLTVectorTile {
+        const tile = new MLTVectorTile(buffer, options);
+        tile.decodedLayers = tile.decodeLayers();
+        return tile;
+    }
+
+    /**
+     * The tile to parse for a style: this tile when its layers are decoded already, and otherwise the same tile
+     * decoded with only what `options` lists. A decoded tile holds the layers and the properties it was decoded for
+     * and no other, so a tile is decoded again for each style it is parsed for.
+     */
+    decodedFor(options: () => MltDecodeOptions): MLTVectorTile {
+        return this.decodedLayers ? this : new MLTVectorTile(this.buffer, options());
+    }
+
+    /** The same tile with nothing decoded, which holds only its bytes until its layers are read. */
+    undecoded(): MLTVectorTile {
+        return new MLTVectorTile(this.buffer, this.options);
     }
 }

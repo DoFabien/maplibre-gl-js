@@ -10,8 +10,10 @@ import {CollisionBoxArray} from '../data/array_types.g.ts';
 import {serialize, deserialize} from '../util/web_worker_transfer.ts';
 import {CRSWorldCoordinateHelper, identityCrs} from '../geo/projection/crs.ts';
 import {mercatorWorldCoordinateHelper} from '../geo/mercator_coordinate.ts';
+import {readMltTile} from '../util/test/mlt_columns.ts';
 
 import type {Style} from '../style/style.ts';
+import type {GeoJSONFeature} from '../util/vectortile_to_geojson.ts';
 
 describe('isRenderable', () => {
     test('keeps transparent incoming raster tiles renderable so their fade can advance', () => {
@@ -155,6 +157,28 @@ describe('querySourceFeatures', () => {
         tile.querySourceFeatures(result, {worldCoordinateHelper: mercatorWorldCoordinateHelper, sourceLayer: 'road', filter: ['!=', 'class', 'main']});
         expect(result).toHaveLength(2);
 
+    });
+
+    test('returns from an MLT tile the features its vector tile returns, for a filter', () => {
+        const tileID = new OverscaledTileID(14, 0, 14, 8802, 5374);
+        const vectorTile = new Tile(tileID, undefined);
+        vectorTile.loadVectorData(
+            createVectorData({rawTileData: fs.readFileSync(path.join(__dirname, '../../test/integration/assets/tiles/14-8802-5374.mvt')), encoding: 'mvt'}),
+            createStyle()
+        );
+        const mltTile = new Tile(tileID, undefined);
+        mltTile.loadVectorData(
+            createVectorData({rawTileData: readMltTile('gl-js/14-8802-5374.mlt').buffer, encoding: 'mlt'}),
+            createStyle()
+        );
+        const expected: GeoJSONFeature[] = [];
+        const result: GeoJSONFeature[] = [];
+
+        vectorTile.querySourceFeatures(expected, {worldCoordinateHelper: mercatorWorldCoordinateHelper, sourceLayer: 'road', filter: ['==', ['get', 'class'], 'street']});
+        mltTile.querySourceFeatures(result, {worldCoordinateHelper: mercatorWorldCoordinateHelper, sourceLayer: 'road', filter: ['==', ['get', 'class'], 'street']});
+
+        expect(expected.length).toBeGreaterThan(0);
+        expect(result.map(feature => feature.toJSON())).toEqual(expected.map(feature => feature.toJSON()));
     });
 
     test('loadVectorData unloads existing data before overwriting it', () => {

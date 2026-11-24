@@ -71,7 +71,7 @@ describe('main sourcemap', () => {
                 return false;
             if (f.startsWith(path.join('src', 'style-spec')))
                 return false;
-            if (f === path.join('src', 'util', 'test', 'util.ts'))
+            if (f.startsWith(path.join('src', 'util', 'test')))
                 return false;
             return !f.startsWith(`build${path.sep}`);
         }).sort();

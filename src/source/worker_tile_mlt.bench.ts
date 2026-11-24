@@ -3,12 +3,14 @@ import {test} from 'vitest';
 import {derefLayers} from '@maplibre/maplibre-gl-style-spec';
 import {WorkerTile} from './worker_tile.ts';
 import {MLTVectorTile} from './vector_tile_mlt.ts';
+import {createMltDecodeOptions} from './vector_tile_worker_source.ts';
 import {StyleLayerIndex} from '../style/style_layer_index.ts';
 import {OverscaledTileID} from '../tile/tile_id.ts';
 import {SubdivisionGranularitySetting} from '../render/subdivision_granularity_settings.ts';
 
 import type {LayerSpecification} from '@maplibre/maplibre-gl-style-spec';
 import type {IActor} from '../util/actor.ts';
+import type {WorkerTileParameters} from './worker_source.ts';
 
 /**
  * Isolates the worker-side cost of turning an MLT tile into renderable geometry:
@@ -50,24 +52,25 @@ function parseFixture(fixture: MltFixture): () => Promise<unknown> {
     const file = readFileSync(new URL(`${fixture.tilesDir}/${z}/${x}/${y}.mlt`, assets));
     const buffer = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
     const layerIndex = new StyleLayerIndex(derefLayers(fixture.layers));
+    const params: WorkerTileParameters = {
+        type: 'benchmark',
+        tileID: fixture.tileID,
+        zoom: fixture.tileID.overscaledZ,
+        tileSize: 512,
+        showCollisionBoxes: false,
+        source: 'openmaptiles',
+        uid: '0',
+        maxZoom: 22,
+        pixelRatio: 1,
+        request: {url: ''},
+        returnDependencies: false,
+        promoteId: undefined,
+        subdivisionGranularity: SubdivisionGranularitySetting.noSubdivision
+    };
 
     return () => {
-        const workerTile = new WorkerTile({
-            type: 'benchmark',
-            tileID: fixture.tileID,
-            zoom: fixture.tileID.overscaledZ,
-            tileSize: 512,
-            showCollisionBoxes: false,
-            source: 'openmaptiles',
-            uid: '0',
-            maxZoom: 22,
-            pixelRatio: 1,
-            request: {url: ''},
-            returnDependencies: false,
-            promoteId: undefined,
-            subdivisionGranularity: SubdivisionGranularitySetting.noSubdivision
-        });
-        const vectorTile = new MLTVectorTile(buffer);
+        const workerTile = new WorkerTile(params);
+        const vectorTile = new MLTVectorTile(buffer, createMltDecodeOptions(params, layerIndex));
         return workerTile.parse(vectorTile, layerIndex, [], noopActor, SubdivisionGranularitySetting.noSubdivision);
     };
 }

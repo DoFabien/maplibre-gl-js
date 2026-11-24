@@ -9,7 +9,10 @@ import {ensureError} from '../util/util.ts';
 import {RequestPerformance} from '../util/request_performance.ts';
 import {VectorTileOverzoomed, sliceVectorTileLayer} from './vector_tile_overzoomed.ts';
 import {MLTVectorTile} from './vector_tile_mlt.ts';
+import {collectLayerPropertyDependencies} from '../data/columnar/property_dependencies.ts';
 
+import type {MltDecodeOptions} from './mlt/mlt_decoder.ts';
+import type {StyleLayer} from '../style/style_layer.ts';
 import type {
     WorkerSource,
     WorkerTileParameters,
@@ -44,13 +47,15 @@ export class VectorTileWorkerSource implements WorkerSource {
     }
 
     /**
-     * Loads a vector tile
+     * Loads a vector tile. An MLT tile is decoded with only the layers and properties the style reads, except the
+     * tile an overzoomed tile is sliced from: the sliced tile is encoded as the raw data that answers queries,
+     * which read every property.
      */
     loadVectorTile(params: WorkerTileParameters, rawData: ArrayBuffer): LoadVectorTileResult {
         try {
             const vectorTile = params.encoding !== 'mlt'
                 ? new VectorTile(new PbfReader(rawData))
-                : new MLTVectorTile(rawData);
+                : MLTVectorTile.decoded(rawData, params.overzoomParameters ? undefined : createMltDecodeOptions(params, this.layerIndex));
 
             return {vectorTile, rawData};
         } catch (ex) {
@@ -127,10 +132,22 @@ export class VectorTileWorkerSource implements WorkerSource {
         return {etagUnmodified: true as const, ...cacheControl, ...resourceTiming};
     }
 
+    /**
+     * Parses the vector tile the worker tile holds. An MLT tile that is not decoded is decoded for this parse, with
+     * only the layers and the properties the style reads, and kept undecoded once parsed: a reload decodes it again
+     * for the style it is reloaded for, so its decoded columns would only take memory.
+     */
     async _parseWorkerTile(workerTile: WorkerTile, params: WorkerTileParameters): Promise<WorkerTileResult> {
         const parseState = this.tileState.getParsing(workerTile.uid);
+        const mltTile = workerTile.vectorTile instanceof MLTVectorTile ? workerTile.vectorTile : undefined;
+        const data = mltTile?.decodedFor(() => createMltDecodeOptions(params, this.layerIndex)) ?? workerTile.vectorTile;
 
-        let result = await workerTile.parse(workerTile.vectorTile, this.layerIndex, this.availableImages, this.actor, params.subdivisionGranularity);
+        let result: WorkerTileResult;
+        try {
+            result = await workerTile.parse(data, this.layerIndex, this.availableImages, this.actor, params.subdivisionGranularity);
+        } finally {
+            if (mltTile) workerTile.vectorTile = workerTile.data = mltTile.undecoded();
+        }
 
         // We need to pass rawTileData back to the main thread so that it can be stored in the Tile and FeatureIndex.
         // After the main thread has successfully received and stored rawTileData,
@@ -239,4 +256,46 @@ export class VectorTileWorkerSource implements WorkerSource {
     async removeTile(params: TileParameters): Promise<void> {
         this.tileState.removeLoaded(params.uid);
     }
+}
+
+/** The properties that give a cluster its id in a source that promotes a property to the id, in every layer of the source. */
+const CLUSTER_ID_PROPERTIES = ['cluster', 'cluster_id'];
+
+/**
+ * The properties that the style layers of a source layer read in their filters, layouts and paints, or null when
+ * one of them reads properties it does not name, see {@link collectLayerPropertyDependencies}.
+ */
+function readProperties(families: StyleLayer[][]): Set<string> | null {
+    const properties = new Set<string>();
+    for (const layer of families.flat()) {
+        const layerProperties = collectLayerPropertyDependencies(layer);
+        if (layerProperties === null) return null;
+        for (const name of layerProperties) properties.add(name);
+    }
+    return properties;
+}
+
+/**
+ * What a decoder has to decode of an MLT tile for the style layers of the source to draw it: the source layers
+ * they read, and for each the properties they read, with those the id of a feature is read from under
+ * `promoteId`. A source layer of which a style layer reads properties it does not name keeps all its properties.
+ */
+export function createMltDecodeOptions(params: WorkerTileParameters, layerIndex: StyleLayerIndex): MltDecodeOptions {
+    const sourceLayerFamilies = layerIndex.familiesBySource[params.source] ?? {};
+    const layerNames = Object.keys(sourceLayerFamilies);
+    const propertyNamesByLayer = new Map<string, Set<string>>();
+
+    for (const sourceLayerId of layerNames) {
+        const properties = readProperties(sourceLayerFamilies[sourceLayerId]);
+        if (properties === null) continue;
+
+        const promoteId = typeof params.promoteId === 'string' ? params.promoteId : params.promoteId?.[sourceLayerId];
+        if (typeof promoteId === 'string') properties.add(promoteId);
+        if (params.promoteId) {
+            for (const name of CLUSTER_ID_PROPERTIES) properties.add(name);
+        }
+        propertyNamesByLayer.set(sourceLayerId, properties);
+    }
+
+    return {layerNames, propertyNamesByLayer};
 }

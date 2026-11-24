@@ -76,6 +76,12 @@ export class FeatureIndex {
 
     vtLayers: {[_: string]: VectorTileLayerLike};
     sourceLayerCoder: DictionaryCoder;
+    /**
+     * The names of the source layers the worker parsed, in the order their indices count them, for a tile whose
+     * raw data holds more layers than that: an MLT tile is parsed with only the layers the style reads, and
+     * decoded whole to answer queries.
+     */
+    sourceLayerNames?: string[];
 
     constructor(tileID: OverscaledTileID, promoteId?: PromoteIdSpecification | null) {
         this.tileID = tileID;
@@ -123,7 +129,7 @@ export class FeatureIndex {
                 default:
                     this.vtLayers = new VectorTile(new PbfReader(this.rawTileData)).layers;
             }
-            this.sourceLayerCoder = new DictionaryCoder(this.vtLayers ? Object.keys(this.vtLayers).sort() : [GEOJSON_TILE_LAYER_NAME]);
+            this.sourceLayerCoder = new DictionaryCoder(this.sourceLayerNames ?? (this.vtLayers ? Object.keys(this.vtLayers).sort() : [GEOJSON_TILE_LAYER_NAME]));
         }
         return this.vtLayers;
     }
@@ -325,7 +331,7 @@ export class FeatureIndex {
         return false;
     }
 
-    getId(feature: VectorTileFeatureLike, sourceLayerId: string): string | number {
+    getId(feature: Pick<VectorTileFeatureLike, 'id' | 'properties'>, sourceLayerId: string): string | number {
         let id: string | number = feature.id;
         if (this.promoteId) {
             const propName = typeof this.promoteId === 'string' ? this.promoteId : this.promoteId[sourceLayerId];
